@@ -1,0 +1,2948 @@
+{
+  "applied_listings": {
+    "135827968": {
+      "application_data": {
+        "checkboxes": [
+          {
+            "checked": false,
+            "id": "6760",
+            "label": "3 Monate\nMindestlaufzeit\n29,99 €\n/ Monat",
+            "name": "selectedArticle",
+            "required": false,
+            "tag": "input",
+            "type": "radio",
+            "value": "on"
+          },
+          {
+            "checked": true,
+            "id": "6761",
+            "label": "Beliebt\n6 Monate\nMindestlaufzeit\n19,99 €\n/ Monat",
+            "name": "selectedArticle",
+            "required": false,
+            "tag": "input",
+            "type": "radio",
+            "value": "on"
+          },
+          {
+            "checked": false,
+            "id": "6729",
+            "label": "12 Monate\nMindestlaufzeit\n12,99 €\n/ Monat",
+            "name": "selectedArticle",
+            "required": false,
+            "tag": "input",
+            "type": "radio",
+            "value": "on"
+          }
+        ],
+        "dropdowns": [],
+        "fields": [],
+        "listing_id": "135827968",
+        "pre_filled": {
+          "selectedArticle": "on"
+        },
+        "text_areas": []
+      },
+      "applied_date": "2025-08-01T09:58:03.209269",
+      "test_mode": true
+    },
+    "158851733": {
+      "application_data": {
+        "checkboxes": [
+          {
+            "checked": true,
+            "id": "sendUserProfile",
+            "label": "Anbieter:in darf dein Profil sehen",
+            "name": "sendUserProfile",
+            "required": false,
+            "tag": "input",
+            "type": "checkbox",
+            "value": "true"
+          },
+          {
+            "checked": false,
+            "id": "isRelocationOfferChecked",
+            "label": "Erhalte Angebote von Umzugsfirmen",
+            "name": "",
+            "required": false,
+            "tag": "input",
+            "type": "checkbox",
+            "value": ""
+          }
+        ],
+        "dropdowns": [
+          {
+            "id": "",
+            "label": "Divers\nFrau\nHerr\nFirma",
+            "name": "salutation",
+            "options": [
+              {
+                "selected": false,
+                "text": "",
+                "value": ""
+              },
+              {
+                "selected": false,
+                "text": "Divers",
+                "value": "DIVERS"
+              },
+              {
+                "selected": false,
+                "text": "Frau",
+                "value": "FEMALE"
+              },
+              {
+                "selected": true,
+                "text": "Herr",
+                "value": "MALE"
+              },
+              {
+                "selected": false,
+                "text": "Firma",
+                "value": "COMPANY"
+              }
+            ],
+            "required": false,
+            "tag": "select"
+          },
+          {
+            "id": "",
+            "label": "Ja\nNein",
+            "name": "hasPets",
+            "options": [
+              {
+                "selected": true,
+                "text": "",
+                "value": ""
+              },
+              {
+                "selected": false,
+                "text": "Ja",
+                "value": "TRUE"
+              },
+              {
+                "selected": false,
+                "text": "Nein",
+                "value": "FALSE"
+              }
+            ],
+            "required": false,
+            "tag": "select"
+          }
+        ],
+        "fields": [
+          {
+            "id": "relocation_vonplz",
+            "label": "Start-PLZ",
+            "name": "vonplz",
+            "placeholder": "Start-PLZ",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": ""
+          },
+          {
+            "id": "relocation_nachplz",
+            "label": "Ziel-PLZ",
+            "name": "nachplz",
+            "placeholder": "Ziel-PLZ",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "13347"
+          },
+          {
+            "id": "electricity-calc-zipcode",
+            "label": "Unknown",
+            "name": "",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "13347"
+          },
+          {
+            "id": "firstName",
+            "label": "Vorname *",
+            "name": "firstName",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "Lars"
+          },
+          {
+            "id": "lastName",
+            "label": "Nachname *",
+            "name": "lastName",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "Schürmann"
+          },
+          {
+            "id": "emailAddress",
+            "label": "E-Mail *",
+            "name": "emailAddress",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "schuermann.lars@gmail.com"
+          },
+          {
+            "id": "phoneNumber",
+            "label": "Telefonnummer",
+            "name": "phoneNumber",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "+49 176 62798885"
+          },
+          {
+            "id": "street",
+            "label": "Straße *",
+            "name": "street",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "Nordufer"
+          },
+          {
+            "id": "houseNumber",
+            "label": "Hausnummer *",
+            "name": "houseNumber",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "5"
+          },
+          {
+            "id": "postcode",
+            "label": "Postleitzahl *",
+            "name": "postcode",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "13353"
+          },
+          {
+            "id": "city",
+            "label": "Ort *",
+            "name": "city",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "Berlin"
+          },
+          {
+            "id": "numberOfAdults",
+            "label": "Erwachsene",
+            "name": "",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "tel",
+            "value": "1"
+          },
+          {
+            "id": "numberOfKids",
+            "label": "Kinder",
+            "name": "",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "tel",
+            "value": "1"
+          },
+          {
+            "id": "incomeAmount",
+            "label": "Monatliches netto Haushaltseinkommen",
+            "name": "",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "tel",
+            "value": "3.000"
+          }
+        ],
+        "listing_id": "158851733",
+        "pre_filled": {
+          "city": "Berlin",
+          "electricity-calc-zipcode": "13347",
+          "emailAddress": "schuermann.lars@gmail.com",
+          "firstName": "Lars",
+          "hasPets": "",
+          "houseNumber": "5",
+          "incomeAmount": "3.000",
+          "lastName": "Schürmann",
+          "nachplz": "13347",
+          "numberOfAdults": "1",
+          "numberOfKids": "1",
+          "phoneNumber": "+49 176 62798885",
+          "postcode": "13353",
+          "salutation": "MALE",
+          "sendUserProfile": "true",
+          "street": "Nordufer"
+        },
+        "text_areas": [
+          {
+            "id": "g-recaptcha-response-100000",
+            "label": "g-recaptcha-response",
+            "name": "g-recaptcha-response",
+            "placeholder": "",
+            "required": false,
+            "tag": "textarea",
+            "value": ""
+          },
+          {
+            "id": "message",
+            "label": "Nachricht schreiben",
+            "name": "message",
+            "placeholder": "",
+            "required": false,
+            "tag": "textarea",
+            "value": ""
+          }
+        ]
+      },
+      "applied_date": "2025-08-01T09:56:19.104720",
+      "test_mode": true
+    },
+    "160267261": {
+      "application_data": {
+        "checkboxes": [
+          {
+            "checked": false,
+            "id": "6760",
+            "label": "3 Monate\nMindestlaufzeit\n29,99 €\n/ Monat",
+            "name": "selectedArticle",
+            "required": false,
+            "tag": "input",
+            "type": "radio",
+            "value": "on"
+          },
+          {
+            "checked": true,
+            "id": "6761",
+            "label": "Beliebt\n6 Monate\nMindestlaufzeit\n19,99 €\n/ Monat",
+            "name": "selectedArticle",
+            "required": false,
+            "tag": "input",
+            "type": "radio",
+            "value": "on"
+          },
+          {
+            "checked": false,
+            "id": "6729",
+            "label": "12 Monate\nMindestlaufzeit\n12,99 €\n/ Monat",
+            "name": "selectedArticle",
+            "required": false,
+            "tag": "input",
+            "type": "radio",
+            "value": "on"
+          }
+        ],
+        "dropdowns": [],
+        "fields": [],
+        "listing_id": "160267261",
+        "pre_filled": {
+          "selectedArticle": "on"
+        },
+        "text_areas": []
+      },
+      "applied_date": "2025-08-01T15:18:02.431285",
+      "listing_details": {
+        "address": "Choriner Str. 81, Mitte (Ortsteil), Berlin",
+        "contact_name": "N/A",
+        "price": "1.080 €",
+        "rooms": "2 Zi.",
+        "saved_search": "PBerg",
+        "sqm": "55 m²",
+        "title": "Zwischenmiete Sept - April: Geschmackvolle 2-Raum-Wohnung in Berlin Mitte"
+      },
+      "test_mode": true
+    },
+    "160511849": {
+      "application_data": {
+        "checkboxes": [
+          {
+            "checked": true,
+            "id": "sendUserProfile",
+            "label": "Anbieter:in darf dein Profil sehen",
+            "name": "sendUserProfile",
+            "required": false,
+            "tag": "input",
+            "type": "checkbox",
+            "value": "true"
+          },
+          {
+            "checked": false,
+            "id": "isRelocationOfferChecked",
+            "label": "Erhalte Angebote von Umzugsfirmen",
+            "name": "",
+            "required": false,
+            "tag": "input",
+            "type": "checkbox",
+            "value": ""
+          }
+        ],
+        "dropdowns": [
+          {
+            "id": "",
+            "label": "Divers\nFrau\nHerr\nFirma",
+            "name": "salutation",
+            "options": [
+              {
+                "selected": false,
+                "text": "",
+                "value": ""
+              },
+              {
+                "selected": false,
+                "text": "Divers",
+                "value": "DIVERS"
+              },
+              {
+                "selected": false,
+                "text": "Frau",
+                "value": "FEMALE"
+              },
+              {
+                "selected": true,
+                "text": "Herr",
+                "value": "MALE"
+              },
+              {
+                "selected": false,
+                "text": "Firma",
+                "value": "COMPANY"
+              }
+            ],
+            "required": false,
+            "tag": "select"
+          },
+          {
+            "id": "",
+            "label": "genaues Datum\nflexibel\nab sofort",
+            "name": "moveInDateType",
+            "options": [
+              {
+                "selected": false,
+                "text": "",
+                "value": ""
+              },
+              {
+                "selected": false,
+                "text": "genaues Datum",
+                "value": "CONCRETE"
+              },
+              {
+                "selected": true,
+                "text": "flexibel",
+                "value": "FLEXIBLE"
+              },
+              {
+                "selected": false,
+                "text": "ab sofort",
+                "value": "FROM_NOW"
+              }
+            ],
+            "required": false,
+            "tag": "select"
+          },
+          {
+            "id": "",
+            "label": "Einpersonenhaushalt\nZwei Erwachsene\nFamilie\nWohngemeinschaft",
+            "name": "numberOfPersons",
+            "options": [
+              {
+                "selected": true,
+                "text": "",
+                "value": ""
+              },
+              {
+                "selected": false,
+                "text": "Einpersonenhaushalt",
+                "value": "ONE_PERSON"
+              },
+              {
+                "selected": false,
+                "text": "Zwei Erwachsene",
+                "value": "TWO_PERSON"
+              },
+              {
+                "selected": false,
+                "text": "Familie",
+                "value": "FAMILY"
+              },
+              {
+                "selected": false,
+                "text": "Wohngemeinschaft",
+                "value": "BIG_GROUP"
+              }
+            ],
+            "required": false,
+            "tag": "select"
+          },
+          {
+            "id": "",
+            "label": "Ja\nNein",
+            "name": "hasPets",
+            "options": [
+              {
+                "selected": true,
+                "text": "",
+                "value": ""
+              },
+              {
+                "selected": false,
+                "text": "Ja",
+                "value": "TRUE"
+              },
+              {
+                "selected": false,
+                "text": "Nein",
+                "value": "FALSE"
+              }
+            ],
+            "required": false,
+            "tag": "select"
+          },
+          {
+            "id": "",
+            "label": "employmentRelationship",
+            "name": "employmentRelationship",
+            "options": [
+              {
+                "selected": false,
+                "text": "",
+                "value": ""
+              },
+              {
+                "selected": true,
+                "text": "Angestellte:r",
+                "value": "PUBLIC_EMPLOYEE"
+              },
+              {
+                "selected": false,
+                "text": "Arbeiter:in",
+                "value": "WORKER"
+              },
+              {
+                "selected": false,
+                "text": "Selbstständige:r",
+                "value": "SELF_EMPLOYED"
+              },
+              {
+                "selected": false,
+                "text": "Beamter:Beamtin",
+                "value": "OFFICER"
+              },
+              {
+                "selected": false,
+                "text": "Auszubildende:r",
+                "value": "TRAINEE"
+              },
+              {
+                "selected": false,
+                "text": "Student:in",
+                "value": "STUDENT"
+              },
+              {
+                "selected": false,
+                "text": "Doktorand:in",
+                "value": "DOCTORAND"
+              },
+              {
+                "selected": false,
+                "text": "Hausfrau:Hausmann",
+                "value": "HOUSEWIFE"
+              },
+              {
+                "selected": false,
+                "text": "Arbeitssuchende:r",
+                "value": "UNEMPLOYED"
+              },
+              {
+                "selected": false,
+                "text": "Rentner:in",
+                "value": "RETIREE"
+              },
+              {
+                "selected": false,
+                "text": "Sonstiges",
+                "value": "OTHER"
+              }
+            ],
+            "required": false,
+            "tag": "select"
+          },
+          {
+            "id": "",
+            "label": "income",
+            "name": "income",
+            "options": [
+              {
+                "selected": false,
+                "text": "",
+                "value": ""
+              },
+              {
+                "selected": false,
+                "text": "< 500 €",
+                "value": "BELOW_500"
+              },
+              {
+                "selected": false,
+                "text": "500 - 1.000 €",
+                "value": "OVER_500_UPTO_1000"
+              },
+              {
+                "selected": false,
+                "text": "1.000 - 1.500 €",
+                "value": "OVER_1000_UPTO_1500"
+              },
+              {
+                "selected": false,
+                "text": "1.500 - 2.000 €",
+                "value": "OVER_1500_UPTO_2000"
+              },
+              {
+                "selected": false,
+                "text": "2.000 - 3.000 €",
+                "value": "OVER_2000_UPTO_3000"
+              },
+              {
+                "selected": true,
+                "text": "3.000 - 4.000 €",
+                "value": "OVER_3000_UPTO_4000"
+              },
+              {
+                "selected": false,
+                "text": "4.000 - 5.000 €",
+                "value": "OVER_4000_UPTO_5000"
+              },
+              {
+                "selected": false,
+                "text": "> 5.000 €",
+                "value": "OVER_5000"
+              }
+            ],
+            "required": false,
+            "tag": "select"
+          },
+          {
+            "id": "",
+            "label": "Vorhanden\nNicht vorhanden",
+            "name": "applicationPackageCompleted",
+            "options": [
+              {
+                "selected": false,
+                "text": "",
+                "value": ""
+              },
+              {
+                "selected": false,
+                "text": "Vorhanden",
+                "value": "TRUE"
+              },
+              {
+                "selected": true,
+                "text": "Nicht vorhanden",
+                "value": "FALSE"
+              }
+            ],
+            "required": false,
+            "tag": "select"
+          }
+        ],
+        "fields": [
+          {
+            "id": "relocation_vonplz",
+            "label": "Start-PLZ",
+            "name": "vonplz",
+            "placeholder": "Start-PLZ",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": ""
+          },
+          {
+            "id": "relocation_nachplz",
+            "label": "Ziel-PLZ",
+            "name": "nachplz",
+            "placeholder": "Ziel-PLZ",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "10553"
+          },
+          {
+            "id": "electricity-calc-zipcode",
+            "label": "Unknown",
+            "name": "",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "10553"
+          },
+          {
+            "id": "firstName",
+            "label": "Vorname *",
+            "name": "firstName",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "Lars"
+          },
+          {
+            "id": "lastName",
+            "label": "Nachname *",
+            "name": "lastName",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "Schürmann"
+          },
+          {
+            "id": "emailAddress",
+            "label": "E-Mail *",
+            "name": "emailAddress",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "schuermann.lars@gmail.com"
+          },
+          {
+            "id": "phoneNumber",
+            "label": "Telefonnummer",
+            "name": "phoneNumber",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "+49 176 62798885"
+          },
+          {
+            "id": "street",
+            "label": "Straße",
+            "name": "street",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "Nordufer"
+          },
+          {
+            "id": "houseNumber",
+            "label": "Hausnummer",
+            "name": "houseNumber",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "5"
+          },
+          {
+            "id": "postcode",
+            "label": "Postleitzahl",
+            "name": "postcode",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "13353"
+          },
+          {
+            "id": "city",
+            "label": "Ort",
+            "name": "city",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "Berlin"
+          }
+        ],
+        "listing_id": "160511849",
+        "pre_filled": {
+          "applicationPackageCompleted": "FALSE",
+          "city": "Berlin",
+          "electricity-calc-zipcode": "10553",
+          "emailAddress": "schuermann.lars@gmail.com",
+          "employmentRelationship": "PUBLIC_EMPLOYEE",
+          "firstName": "Lars",
+          "hasPets": "",
+          "houseNumber": "5",
+          "income": "OVER_3000_UPTO_4000",
+          "lastName": "Schürmann",
+          "moveInDateType": "FLEXIBLE",
+          "nachplz": "10553",
+          "numberOfPersons": "",
+          "phoneNumber": "+49 176 62798885",
+          "postcode": "13353",
+          "salutation": "MALE",
+          "sendUserProfile": "true",
+          "street": "Nordufer"
+        },
+        "text_areas": [
+          {
+            "id": "g-recaptcha-response-100000",
+            "label": "g-recaptcha-response",
+            "name": "g-recaptcha-response",
+            "placeholder": "",
+            "required": false,
+            "tag": "textarea",
+            "value": ""
+          },
+          {
+            "id": "message",
+            "label": "Nachricht schreiben",
+            "name": "message",
+            "placeholder": "",
+            "required": false,
+            "tag": "textarea",
+            "value": ""
+          }
+        ]
+      },
+      "applied_date": "2025-08-01T09:55:44.592551",
+      "test_mode": true
+    },
+    "160716566": {
+      "application_data": {
+        "checkboxes": [
+          {
+            "checked": false,
+            "id": "6760",
+            "label": "3 Monate\nMindestlaufzeit\n29,99 €\n/ Monat",
+            "name": "selectedArticle",
+            "required": false,
+            "tag": "input",
+            "type": "radio",
+            "value": "on"
+          },
+          {
+            "checked": true,
+            "id": "6761",
+            "label": "Beliebt\n6 Monate\nMindestlaufzeit\n19,99 €\n/ Monat",
+            "name": "selectedArticle",
+            "required": false,
+            "tag": "input",
+            "type": "radio",
+            "value": "on"
+          },
+          {
+            "checked": false,
+            "id": "6729",
+            "label": "12 Monate\nMindestlaufzeit\n12,99 €\n/ Monat",
+            "name": "selectedArticle",
+            "required": false,
+            "tag": "input",
+            "type": "radio",
+            "value": "on"
+          }
+        ],
+        "dropdowns": [],
+        "fields": [],
+        "listing_id": "160716566",
+        "pre_filled": {
+          "selectedArticle": "on"
+        },
+        "text_areas": []
+      },
+      "applied_date": "2025-08-01T15:17:43.968226",
+      "listing_details": {
+        "address": "Weißensee, Berlin",
+        "contact_name": "N/A",
+        "price": "887,60 €",
+        "rooms": "2 Zi.",
+        "saved_search": "PBerg",
+        "sqm": "55,5 m²",
+        "title": "Charmante Altbauwohnung nahe Weißensee – 2 Zimmer mit Einbauküche"
+      },
+      "test_mode": true
+    },
+    "160738531": {
+      "application_data": {
+        "checkboxes": [
+          {
+            "checked": true,
+            "id": "sendUserProfile",
+            "label": "",
+            "name": "sendUserProfile",
+            "required": false,
+            "tag": "input",
+            "type": "checkbox",
+            "value": "true"
+          },
+          {
+            "checked": false,
+            "id": "isRelocationOfferChecked",
+            "label": "",
+            "name": "",
+            "required": false,
+            "tag": "input",
+            "type": "checkbox",
+            "value": ""
+          }
+        ],
+        "dropdowns": [
+          {
+            "id": "",
+            "label": "Divers\nFrau\nHerr\nFirma",
+            "name": "salutation",
+            "options": [
+              {
+                "selected": false,
+                "text": "",
+                "value": ""
+              },
+              {
+                "selected": false,
+                "text": "Divers",
+                "value": "DIVERS"
+              },
+              {
+                "selected": false,
+                "text": "Frau",
+                "value": "FEMALE"
+              },
+              {
+                "selected": true,
+                "text": "Herr",
+                "value": "MALE"
+              },
+              {
+                "selected": false,
+                "text": "Firma",
+                "value": "COMPANY"
+              }
+            ],
+            "required": false,
+            "tag": "select"
+          },
+          {
+            "id": "",
+            "label": "genaues Datum\nflexibel\nab sofort",
+            "name": "moveInDateType",
+            "options": [
+              {
+                "selected": false,
+                "text": "",
+                "value": ""
+              },
+              {
+                "selected": false,
+                "text": "genaues Datum",
+                "value": "CONCRETE"
+              },
+              {
+                "selected": true,
+                "text": "flexibel",
+                "value": "FLEXIBLE"
+              },
+              {
+                "selected": false,
+                "text": "ab sofort",
+                "value": "FROM_NOW"
+              }
+            ],
+            "required": false,
+            "tag": "select"
+          },
+          {
+            "id": "",
+            "label": "Einpersonenhaushalt\nZwei Erwachsene\nFamilie\nWohngemeinschaft",
+            "name": "numberOfPersons",
+            "options": [
+              {
+                "selected": false,
+                "text": "",
+                "value": ""
+              },
+              {
+                "selected": true,
+                "text": "Einpersonenhaushalt",
+                "value": "ONE_PERSON"
+              },
+              {
+                "selected": false,
+                "text": "Zwei Erwachsene",
+                "value": "TWO_PERSON"
+              },
+              {
+                "selected": false,
+                "text": "Familie",
+                "value": "FAMILY"
+              },
+              {
+                "selected": false,
+                "text": "Wohngemeinschaft",
+                "value": "BIG_GROUP"
+              }
+            ],
+            "required": false,
+            "tag": "select"
+          },
+          {
+            "id": "",
+            "label": "Ja\nNein",
+            "name": "hasPets",
+            "options": [
+              {
+                "selected": false,
+                "text": "",
+                "value": ""
+              },
+              {
+                "selected": false,
+                "text": "Ja",
+                "value": "TRUE"
+              },
+              {
+                "selected": true,
+                "text": "Nein",
+                "value": "FALSE"
+              }
+            ],
+            "required": false,
+            "tag": "select"
+          },
+          {
+            "id": "",
+            "label": "employmentRelationship",
+            "name": "employmentRelationship",
+            "options": [
+              {
+                "selected": false,
+                "text": "",
+                "value": ""
+              },
+              {
+                "selected": true,
+                "text": "Angestellte:r",
+                "value": "PUBLIC_EMPLOYEE"
+              },
+              {
+                "selected": false,
+                "text": "Arbeiter:in",
+                "value": "WORKER"
+              },
+              {
+                "selected": false,
+                "text": "Selbstständige:r",
+                "value": "SELF_EMPLOYED"
+              },
+              {
+                "selected": false,
+                "text": "Beamter:Beamtin",
+                "value": "OFFICER"
+              },
+              {
+                "selected": false,
+                "text": "Auszubildende:r",
+                "value": "TRAINEE"
+              },
+              {
+                "selected": false,
+                "text": "Student:in",
+                "value": "STUDENT"
+              },
+              {
+                "selected": false,
+                "text": "Doktorand:in",
+                "value": "DOCTORAND"
+              },
+              {
+                "selected": false,
+                "text": "Hausfrau:Hausmann",
+                "value": "HOUSEWIFE"
+              },
+              {
+                "selected": false,
+                "text": "Arbeitssuchende:r",
+                "value": "UNEMPLOYED"
+              },
+              {
+                "selected": false,
+                "text": "Rentner:in",
+                "value": "RETIREE"
+              },
+              {
+                "selected": false,
+                "text": "Sonstiges",
+                "value": "OTHER"
+              }
+            ],
+            "required": false,
+            "tag": "select"
+          },
+          {
+            "id": "",
+            "label": "income",
+            "name": "income",
+            "options": [
+              {
+                "selected": false,
+                "text": "",
+                "value": ""
+              },
+              {
+                "selected": false,
+                "text": "< 500 €",
+                "value": "BELOW_500"
+              },
+              {
+                "selected": false,
+                "text": "500 - 1.000 €",
+                "value": "OVER_500_UPTO_1000"
+              },
+              {
+                "selected": false,
+                "text": "1.000 - 1.500 €",
+                "value": "OVER_1000_UPTO_1500"
+              },
+              {
+                "selected": false,
+                "text": "1.500 - 2.000 €",
+                "value": "OVER_1500_UPTO_2000"
+              },
+              {
+                "selected": false,
+                "text": "2.000 - 3.000 €",
+                "value": "OVER_2000_UPTO_3000"
+              },
+              {
+                "selected": true,
+                "text": "3.000 - 4.000 €",
+                "value": "OVER_3000_UPTO_4000"
+              },
+              {
+                "selected": false,
+                "text": "4.000 - 5.000 €",
+                "value": "OVER_4000_UPTO_5000"
+              },
+              {
+                "selected": false,
+                "text": "> 5.000 €",
+                "value": "OVER_5000"
+              }
+            ],
+            "required": false,
+            "tag": "select"
+          },
+          {
+            "id": "",
+            "label": "Vorhanden\nNicht vorhanden",
+            "name": "applicationPackageCompleted",
+            "options": [
+              {
+                "selected": false,
+                "text": "",
+                "value": ""
+              },
+              {
+                "selected": true,
+                "text": "Vorhanden",
+                "value": "TRUE"
+              },
+              {
+                "selected": false,
+                "text": "Nicht vorhanden",
+                "value": "FALSE"
+              }
+            ],
+            "required": false,
+            "tag": "select"
+          }
+        ],
+        "fields": [
+          {
+            "id": "relocation_vonplz",
+            "label": "Start-PLZ",
+            "name": "vonplz",
+            "placeholder": "Start-PLZ",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": ""
+          },
+          {
+            "id": "relocation_nachplz",
+            "label": "Ziel-PLZ",
+            "name": "nachplz",
+            "placeholder": "Ziel-PLZ",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "13088"
+          },
+          {
+            "id": "firstName",
+            "label": "",
+            "name": "firstName",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "Lars"
+          },
+          {
+            "id": "lastName",
+            "label": "",
+            "name": "lastName",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "Schürmann"
+          },
+          {
+            "id": "emailAddress",
+            "label": "",
+            "name": "emailAddress",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "schuermann.lars@gmail.com"
+          },
+          {
+            "id": "phoneNumber",
+            "label": "",
+            "name": "phoneNumber",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "+49 176 62798885"
+          },
+          {
+            "id": "street",
+            "label": "",
+            "name": "street",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "Nordufer"
+          },
+          {
+            "id": "houseNumber",
+            "label": "",
+            "name": "houseNumber",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "5"
+          },
+          {
+            "id": "postcode",
+            "label": "",
+            "name": "postcode",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "13353"
+          },
+          {
+            "id": "city",
+            "label": "",
+            "name": "city",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "Berlin"
+          }
+        ],
+        "listing_id": "160738531",
+        "pre_filled": {
+          "applicationPackageCompleted": "TRUE",
+          "city": "Berlin",
+          "emailAddress": "schuermann.lars@gmail.com",
+          "employmentRelationship": "PUBLIC_EMPLOYEE",
+          "firstName": "Lars",
+          "hasPets": "FALSE",
+          "houseNumber": "5",
+          "income": "OVER_3000_UPTO_4000",
+          "lastName": "Schürmann",
+          "message": "Sehr geehrte Damen und Herren,\n\nhiermit möchte ich mich um die ausgeschriebene Wohnung bewerben.\n\nIch bin eine zuverlässige und ruhige Person, die großen Wert auf ein gepflegtes Wohnumfeld legt. Bei Fragen stehe ich Ihnen gerne zur Verfügung.\n\nÜber eine positive Rückmeldung würde ich mich sehr freuen.\n\nMit freundlichen Grüßen\nLars Schürmann",
+          "moveInDateType": "FLEXIBLE",
+          "nachplz": "13088",
+          "numberOfPersons": "ONE_PERSON",
+          "phoneNumber": "+49 176 62798885",
+          "postcode": "13353",
+          "salutation": "MALE",
+          "sendUserProfile": "true",
+          "street": "Nordufer"
+        },
+        "text_areas": [
+          {
+            "id": "g-recaptcha-response-100000",
+            "label": "g-recaptcha-response",
+            "name": "g-recaptcha-response",
+            "placeholder": "",
+            "required": false,
+            "tag": "textarea",
+            "value": ""
+          },
+          {
+            "id": "message",
+            "label": "",
+            "name": "message",
+            "placeholder": "",
+            "required": false,
+            "tag": "textarea",
+            "value": "Sehr geehrte Damen und Herren,\n\nhiermit möchte ich mich um die ausgeschriebene Wohnung bewerben.\n\nIch bin eine zuverlässige und ruhige Person, die großen Wert auf ein gepflegtes Wohnumfeld legt. Bei Fragen stehe ich Ihnen gerne zur Verfügung.\n\nÜber eine positive Rückmeldung würde ich mich sehr freuen.\n\nMit freundlichen Grüßen\nLars Schürmann"
+          }
+        ]
+      },
+      "applied_date": "2025-08-01T15:16:56.041659",
+      "listing_details": {
+        "address": "Gounodstr. 1, Weißensee, Berlin",
+        "contact_name": "N/A",
+        "price": "985 €",
+        "rooms": "2 Zi.",
+        "saved_search": "PBerg",
+        "sqm": "46 m²",
+        "title": "Ab 15. August 2025++Schöne, möblierte Wohnung. Befristet bis 30. Juni 2026"
+      },
+      "test_mode": true
+    },
+    "160748793": {
+      "application_data": {
+        "checkboxes": [
+          {
+            "checked": true,
+            "id": "sendUserProfile",
+            "label": "Anbieter:in darf dein Profil sehen",
+            "name": "sendUserProfile",
+            "required": false,
+            "tag": "input",
+            "type": "checkbox",
+            "value": "true"
+          },
+          {
+            "checked": false,
+            "id": "isRelocationOfferChecked",
+            "label": "Erhalte Angebote von Umzugsfirmen",
+            "name": "",
+            "required": false,
+            "tag": "input",
+            "type": "checkbox",
+            "value": ""
+          }
+        ],
+        "dropdowns": [
+          {
+            "id": "",
+            "label": "Divers\nFrau\nHerr\nFirma",
+            "name": "salutation",
+            "options": [
+              {
+                "selected": false,
+                "text": "",
+                "value": ""
+              },
+              {
+                "selected": false,
+                "text": "Divers",
+                "value": "DIVERS"
+              },
+              {
+                "selected": false,
+                "text": "Frau",
+                "value": "FEMALE"
+              },
+              {
+                "selected": true,
+                "text": "Herr",
+                "value": "MALE"
+              },
+              {
+                "selected": false,
+                "text": "Firma",
+                "value": "COMPANY"
+              }
+            ],
+            "required": false,
+            "tag": "select"
+          }
+        ],
+        "fields": [
+          {
+            "id": "relocation_vonplz",
+            "label": "Start-PLZ",
+            "name": "vonplz",
+            "placeholder": "Start-PLZ",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": ""
+          },
+          {
+            "id": "relocation_nachplz",
+            "label": "Ziel-PLZ",
+            "name": "nachplz",
+            "placeholder": "Ziel-PLZ",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "13409"
+          },
+          {
+            "id": "firstName",
+            "label": "Vorname *",
+            "name": "firstName",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "Lars"
+          },
+          {
+            "id": "lastName",
+            "label": "Nachname *",
+            "name": "lastName",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "Schürmann"
+          },
+          {
+            "id": "emailAddress",
+            "label": "E-Mail *",
+            "name": "emailAddress",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "schuermann.lars@gmail.com"
+          },
+          {
+            "id": "phoneNumber",
+            "label": "Telefonnummer",
+            "name": "phoneNumber",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "+49 176 62798885"
+          },
+          {
+            "id": "street",
+            "label": "Straße *",
+            "name": "street",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "Nordufer"
+          },
+          {
+            "id": "houseNumber",
+            "label": "Hausnummer *",
+            "name": "houseNumber",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "5"
+          },
+          {
+            "id": "postcode",
+            "label": "Postleitzahl *",
+            "name": "postcode",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "13353"
+          },
+          {
+            "id": "city",
+            "label": "Ort *",
+            "name": "city",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "Berlin"
+          }
+        ],
+        "listing_id": "160748793",
+        "pre_filled": {
+          "city": "Berlin",
+          "emailAddress": "schuermann.lars@gmail.com",
+          "firstName": "Lars",
+          "houseNumber": "5",
+          "lastName": "Schürmann",
+          "nachplz": "13409",
+          "phoneNumber": "+49 176 62798885",
+          "postcode": "13353",
+          "salutation": "MALE",
+          "sendUserProfile": "true",
+          "street": "Nordufer"
+        },
+        "text_areas": [
+          {
+            "id": "g-recaptcha-response-100000",
+            "label": "g-recaptcha-response",
+            "name": "g-recaptcha-response",
+            "placeholder": "",
+            "required": false,
+            "tag": "textarea",
+            "value": ""
+          },
+          {
+            "id": "message",
+            "label": "Nachricht schreiben",
+            "name": "message",
+            "placeholder": "",
+            "required": false,
+            "tag": "textarea",
+            "value": ""
+          }
+        ]
+      },
+      "applied_date": "2025-08-01T09:57:26.430235",
+      "test_mode": true
+    },
+    "160774719": {
+      "application_data": {
+        "checkboxes": [
+          {
+            "checked": true,
+            "id": "sendUserProfile",
+            "label": "Anbieter:in darf dein Profil sehen",
+            "name": "sendUserProfile",
+            "required": false,
+            "tag": "input",
+            "type": "checkbox",
+            "value": "true"
+          },
+          {
+            "checked": false,
+            "id": "isRelocationOfferChecked",
+            "label": "Erhalte Angebote von Umzugsfirmen",
+            "name": "",
+            "required": false,
+            "tag": "input",
+            "type": "checkbox",
+            "value": ""
+          }
+        ],
+        "dropdowns": [
+          {
+            "id": "",
+            "label": "Divers\nFrau\nHerr\nFirma",
+            "name": "salutation",
+            "options": [
+              {
+                "selected": false,
+                "text": "",
+                "value": ""
+              },
+              {
+                "selected": false,
+                "text": "Divers",
+                "value": "DIVERS"
+              },
+              {
+                "selected": false,
+                "text": "Frau",
+                "value": "FEMALE"
+              },
+              {
+                "selected": true,
+                "text": "Herr",
+                "value": "MALE"
+              },
+              {
+                "selected": false,
+                "text": "Firma",
+                "value": "COMPANY"
+              }
+            ],
+            "required": false,
+            "tag": "select"
+          },
+          {
+            "id": "",
+            "label": "genaues Datum\nflexibel\nab sofort",
+            "name": "moveInDateType",
+            "options": [
+              {
+                "selected": false,
+                "text": "",
+                "value": ""
+              },
+              {
+                "selected": false,
+                "text": "genaues Datum",
+                "value": "CONCRETE"
+              },
+              {
+                "selected": true,
+                "text": "flexibel",
+                "value": "FLEXIBLE"
+              },
+              {
+                "selected": false,
+                "text": "ab sofort",
+                "value": "FROM_NOW"
+              }
+            ],
+            "required": false,
+            "tag": "select"
+          },
+          {
+            "id": "",
+            "label": "Einpersonenhaushalt\nZwei Erwachsene\nFamilie\nWohngemeinschaft",
+            "name": "numberOfPersons",
+            "options": [
+              {
+                "selected": true,
+                "text": "",
+                "value": ""
+              },
+              {
+                "selected": false,
+                "text": "Einpersonenhaushalt",
+                "value": "ONE_PERSON"
+              },
+              {
+                "selected": false,
+                "text": "Zwei Erwachsene",
+                "value": "TWO_PERSON"
+              },
+              {
+                "selected": false,
+                "text": "Familie",
+                "value": "FAMILY"
+              },
+              {
+                "selected": false,
+                "text": "Wohngemeinschaft",
+                "value": "BIG_GROUP"
+              }
+            ],
+            "required": false,
+            "tag": "select"
+          },
+          {
+            "id": "",
+            "label": "Ja\nNein",
+            "name": "hasPets",
+            "options": [
+              {
+                "selected": true,
+                "text": "",
+                "value": ""
+              },
+              {
+                "selected": false,
+                "text": "Ja",
+                "value": "TRUE"
+              },
+              {
+                "selected": false,
+                "text": "Nein",
+                "value": "FALSE"
+              }
+            ],
+            "required": false,
+            "tag": "select"
+          },
+          {
+            "id": "",
+            "label": "employmentRelationship",
+            "name": "employmentRelationship",
+            "options": [
+              {
+                "selected": false,
+                "text": "",
+                "value": ""
+              },
+              {
+                "selected": true,
+                "text": "Angestellte:r",
+                "value": "PUBLIC_EMPLOYEE"
+              },
+              {
+                "selected": false,
+                "text": "Arbeiter:in",
+                "value": "WORKER"
+              },
+              {
+                "selected": false,
+                "text": "Selbstständige:r",
+                "value": "SELF_EMPLOYED"
+              },
+              {
+                "selected": false,
+                "text": "Beamter:Beamtin",
+                "value": "OFFICER"
+              },
+              {
+                "selected": false,
+                "text": "Auszubildende:r",
+                "value": "TRAINEE"
+              },
+              {
+                "selected": false,
+                "text": "Student:in",
+                "value": "STUDENT"
+              },
+              {
+                "selected": false,
+                "text": "Doktorand:in",
+                "value": "DOCTORAND"
+              },
+              {
+                "selected": false,
+                "text": "Hausfrau:Hausmann",
+                "value": "HOUSEWIFE"
+              },
+              {
+                "selected": false,
+                "text": "Arbeitssuchende:r",
+                "value": "UNEMPLOYED"
+              },
+              {
+                "selected": false,
+                "text": "Rentner:in",
+                "value": "RETIREE"
+              },
+              {
+                "selected": false,
+                "text": "Sonstiges",
+                "value": "OTHER"
+              }
+            ],
+            "required": false,
+            "tag": "select"
+          },
+          {
+            "id": "",
+            "label": "income",
+            "name": "income",
+            "options": [
+              {
+                "selected": false,
+                "text": "",
+                "value": ""
+              },
+              {
+                "selected": false,
+                "text": "< 500 €",
+                "value": "BELOW_500"
+              },
+              {
+                "selected": false,
+                "text": "500 - 1.000 €",
+                "value": "OVER_500_UPTO_1000"
+              },
+              {
+                "selected": false,
+                "text": "1.000 - 1.500 €",
+                "value": "OVER_1000_UPTO_1500"
+              },
+              {
+                "selected": false,
+                "text": "1.500 - 2.000 €",
+                "value": "OVER_1500_UPTO_2000"
+              },
+              {
+                "selected": false,
+                "text": "2.000 - 3.000 €",
+                "value": "OVER_2000_UPTO_3000"
+              },
+              {
+                "selected": true,
+                "text": "3.000 - 4.000 €",
+                "value": "OVER_3000_UPTO_4000"
+              },
+              {
+                "selected": false,
+                "text": "4.000 - 5.000 €",
+                "value": "OVER_4000_UPTO_5000"
+              },
+              {
+                "selected": false,
+                "text": "> 5.000 €",
+                "value": "OVER_5000"
+              }
+            ],
+            "required": false,
+            "tag": "select"
+          },
+          {
+            "id": "",
+            "label": "Vorhanden\nNicht vorhanden",
+            "name": "applicationPackageCompleted",
+            "options": [
+              {
+                "selected": false,
+                "text": "",
+                "value": ""
+              },
+              {
+                "selected": false,
+                "text": "Vorhanden",
+                "value": "TRUE"
+              },
+              {
+                "selected": true,
+                "text": "Nicht vorhanden",
+                "value": "FALSE"
+              }
+            ],
+            "required": false,
+            "tag": "select"
+          }
+        ],
+        "fields": [
+          {
+            "id": "relocation_vonplz",
+            "label": "Start-PLZ",
+            "name": "vonplz",
+            "placeholder": "Start-PLZ",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": ""
+          },
+          {
+            "id": "relocation_nachplz",
+            "label": "Ziel-PLZ",
+            "name": "nachplz",
+            "placeholder": "Ziel-PLZ",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "13355"
+          },
+          {
+            "id": "firstName",
+            "label": "Vorname",
+            "name": "firstName",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "Lars"
+          },
+          {
+            "id": "lastName",
+            "label": "Nachname *",
+            "name": "lastName",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "Schürmann"
+          },
+          {
+            "id": "emailAddress",
+            "label": "E-Mail *",
+            "name": "emailAddress",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "schuermann.lars@gmail.com"
+          },
+          {
+            "id": "phoneNumber",
+            "label": "Telefonnummer",
+            "name": "phoneNumber",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "+49 176 62798885"
+          },
+          {
+            "id": "street",
+            "label": "Straße",
+            "name": "street",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "Nordufer"
+          },
+          {
+            "id": "houseNumber",
+            "label": "Hausnummer",
+            "name": "houseNumber",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "5"
+          },
+          {
+            "id": "postcode",
+            "label": "Postleitzahl",
+            "name": "postcode",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "13353"
+          },
+          {
+            "id": "city",
+            "label": "Ort",
+            "name": "city",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "Berlin"
+          }
+        ],
+        "listing_id": "160774719",
+        "pre_filled": {
+          "applicationPackageCompleted": "FALSE",
+          "city": "Berlin",
+          "emailAddress": "schuermann.lars@gmail.com",
+          "employmentRelationship": "PUBLIC_EMPLOYEE",
+          "firstName": "Lars",
+          "hasPets": "",
+          "houseNumber": "5",
+          "income": "OVER_3000_UPTO_4000",
+          "lastName": "Schürmann",
+          "moveInDateType": "FLEXIBLE",
+          "nachplz": "13355",
+          "numberOfPersons": "",
+          "phoneNumber": "+49 176 62798885",
+          "postcode": "13353",
+          "salutation": "MALE",
+          "sendUserProfile": "true",
+          "street": "Nordufer"
+        },
+        "text_areas": [
+          {
+            "id": "g-recaptcha-response-100000",
+            "label": "g-recaptcha-response",
+            "name": "g-recaptcha-response",
+            "placeholder": "",
+            "required": false,
+            "tag": "textarea",
+            "value": ""
+          },
+          {
+            "id": "message",
+            "label": "Nachricht schreiben",
+            "name": "message",
+            "placeholder": "",
+            "required": false,
+            "tag": "textarea",
+            "value": ""
+          }
+        ]
+      },
+      "applied_date": "2025-08-01T09:56:56.284833",
+      "test_mode": true
+    },
+    "160781073": {
+      "application_data": {
+        "checkboxes": [
+          {
+            "checked": false,
+            "id": "6760",
+            "label": "3 Monate\nMindestlaufzeit\n29,99 €\n/ Monat",
+            "name": "selectedArticle",
+            "required": false,
+            "tag": "input",
+            "type": "radio",
+            "value": "on"
+          },
+          {
+            "checked": true,
+            "id": "6761",
+            "label": "Beliebt\n6 Monate\nMindestlaufzeit\n19,99 €\n/ Monat",
+            "name": "selectedArticle",
+            "required": false,
+            "tag": "input",
+            "type": "radio",
+            "value": "on"
+          },
+          {
+            "checked": false,
+            "id": "6729",
+            "label": "12 Monate\nMindestlaufzeit\n12,99 €\n/ Monat",
+            "name": "selectedArticle",
+            "required": false,
+            "tag": "input",
+            "type": "radio",
+            "value": "on"
+          }
+        ],
+        "dropdowns": [],
+        "fields": [],
+        "listing_id": "160781073",
+        "pre_filled": {
+          "selectedArticle": "on"
+        },
+        "text_areas": []
+      },
+      "applied_date": "2025-08-01T14:49:09.484131",
+      "test_mode": true
+    },
+    "160797202": {
+      "application_data": {
+        "checkboxes": [
+          {
+            "checked": true,
+            "id": "sendUserProfile",
+            "label": "Anbieter:in darf dein Profil sehen",
+            "name": "sendUserProfile",
+            "required": false,
+            "tag": "input",
+            "type": "checkbox",
+            "value": "true"
+          },
+          {
+            "checked": false,
+            "id": "isRelocationOfferChecked",
+            "label": "Erhalte Angebote von Umzugsfirmen",
+            "name": "",
+            "required": false,
+            "tag": "input",
+            "type": "checkbox",
+            "value": ""
+          }
+        ],
+        "dropdowns": [
+          {
+            "id": "",
+            "label": "Divers\nFrau\nHerr\nFirma",
+            "name": "salutation",
+            "options": [
+              {
+                "selected": false,
+                "text": "",
+                "value": ""
+              },
+              {
+                "selected": false,
+                "text": "Divers",
+                "value": "DIVERS"
+              },
+              {
+                "selected": false,
+                "text": "Frau",
+                "value": "FEMALE"
+              },
+              {
+                "selected": true,
+                "text": "Herr",
+                "value": "MALE"
+              },
+              {
+                "selected": false,
+                "text": "Firma",
+                "value": "COMPANY"
+              }
+            ],
+            "required": false,
+            "tag": "select"
+          },
+          {
+            "id": "",
+            "label": "Ja\nNein",
+            "name": "hasPets",
+            "options": [
+              {
+                "selected": true,
+                "text": "",
+                "value": ""
+              },
+              {
+                "selected": false,
+                "text": "Ja",
+                "value": "TRUE"
+              },
+              {
+                "selected": false,
+                "text": "Nein",
+                "value": "FALSE"
+              }
+            ],
+            "required": false,
+            "tag": "select"
+          }
+        ],
+        "fields": [
+          {
+            "id": "relocation_vonplz",
+            "label": "Start-PLZ",
+            "name": "vonplz",
+            "placeholder": "Start-PLZ",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": ""
+          },
+          {
+            "id": "relocation_nachplz",
+            "label": "Ziel-PLZ",
+            "name": "nachplz",
+            "placeholder": "Ziel-PLZ",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "13189"
+          },
+          {
+            "id": "gas-calc-zipcode",
+            "label": "Unknown",
+            "name": "",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "13189"
+          },
+          {
+            "id": "gas-calc-squaremeter",
+            "label": "Unknown",
+            "name": "",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "51"
+          },
+          {
+            "id": "firstName",
+            "label": "Vorname *",
+            "name": "firstName",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "Lars"
+          },
+          {
+            "id": "lastName",
+            "label": "Nachname *",
+            "name": "lastName",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "Schürmann"
+          },
+          {
+            "id": "emailAddress",
+            "label": "E-Mail *",
+            "name": "emailAddress",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "schuermann.lars@gmail.com"
+          },
+          {
+            "id": "phoneNumber",
+            "label": "Telefonnummer",
+            "name": "phoneNumber",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "+49 176 62798885"
+          },
+          {
+            "id": "street",
+            "label": "Straße *",
+            "name": "street",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "Nordufer"
+          },
+          {
+            "id": "houseNumber",
+            "label": "Hausnummer *",
+            "name": "houseNumber",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "5"
+          },
+          {
+            "id": "postcode",
+            "label": "Postleitzahl *",
+            "name": "postcode",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "13353"
+          },
+          {
+            "id": "city",
+            "label": "Ort *",
+            "name": "city",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "Berlin"
+          },
+          {
+            "id": "numberOfAdults",
+            "label": "Erwachsene",
+            "name": "",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "tel",
+            "value": "1"
+          },
+          {
+            "id": "numberOfKids",
+            "label": "Kinder",
+            "name": "",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "tel",
+            "value": "1"
+          },
+          {
+            "id": "incomeAmount",
+            "label": "Monatliches netto Haushaltseinkommen",
+            "name": "",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "tel",
+            "value": "3.000"
+          }
+        ],
+        "listing_id": "160797202",
+        "pre_filled": {
+          "city": "Berlin",
+          "emailAddress": "schuermann.lars@gmail.com",
+          "firstName": "Lars",
+          "gas-calc-squaremeter": "51",
+          "gas-calc-zipcode": "13189",
+          "hasPets": "",
+          "houseNumber": "5",
+          "incomeAmount": "3.000",
+          "lastName": "Schürmann",
+          "nachplz": "13189",
+          "numberOfAdults": "1",
+          "numberOfKids": "1",
+          "phoneNumber": "+49 176 62798885",
+          "postcode": "13353",
+          "salutation": "MALE",
+          "sendUserProfile": "true",
+          "street": "Nordufer"
+        },
+        "text_areas": [
+          {
+            "id": "g-recaptcha-response-100000",
+            "label": "g-recaptcha-response",
+            "name": "g-recaptcha-response",
+            "placeholder": "",
+            "required": false,
+            "tag": "textarea",
+            "value": ""
+          },
+          {
+            "id": "message",
+            "label": "Nachricht schreiben",
+            "name": "message",
+            "placeholder": "",
+            "required": false,
+            "tag": "textarea",
+            "value": ""
+          }
+        ]
+      },
+      "applied_date": "2025-08-01T15:17:21.474594",
+      "listing_details": {
+        "address": "Prenzlauer Promenade 180, Pankow (Ortsteil), Berlin",
+        "contact_name": "N/A",
+        "price": "803 €",
+        "rooms": "2 Zi.",
+        "saved_search": "PBerg",
+        "sqm": "51,35 m²",
+        "title": "Zentrale Lage - 2 Zimmer, Einbauküche, kleiner Balkon ab sofort!"
+      },
+      "test_mode": true
+    },
+    "160815587": {
+      "application_data": {
+        "checkboxes": [
+          {
+            "checked": false,
+            "id": "6760",
+            "label": "3 Monate\nMindestlaufzeit\n29,99 €\n/ Monat",
+            "name": "selectedArticle",
+            "required": false,
+            "tag": "input",
+            "type": "radio",
+            "value": "on"
+          },
+          {
+            "checked": true,
+            "id": "6761",
+            "label": "Beliebt\n6 Monate\nMindestlaufzeit\n19,99 €\n/ Monat",
+            "name": "selectedArticle",
+            "required": false,
+            "tag": "input",
+            "type": "radio",
+            "value": "on"
+          },
+          {
+            "checked": false,
+            "id": "6729",
+            "label": "12 Monate\nMindestlaufzeit\n12,99 €\n/ Monat",
+            "name": "selectedArticle",
+            "required": false,
+            "tag": "input",
+            "type": "radio",
+            "value": "on"
+          }
+        ],
+        "dropdowns": [],
+        "fields": [],
+        "listing_id": "160815587",
+        "pre_filled": {
+          "selectedArticle": "on"
+        },
+        "text_areas": []
+      },
+      "applied_date": "2025-08-01T14:48:52.303912",
+      "test_mode": true
+    },
+    "160819035": {
+      "application_data": {
+        "checkboxes": [
+          {
+            "checked": true,
+            "id": "sendUserProfile",
+            "label": "Anbieter:in darf dein Profil sehen",
+            "name": "sendUserProfile",
+            "required": false,
+            "tag": "input",
+            "type": "checkbox",
+            "value": "true"
+          },
+          {
+            "checked": false,
+            "id": "isRelocationOfferChecked",
+            "label": "Erhalte Angebote von Umzugsfirmen",
+            "name": "",
+            "required": false,
+            "tag": "input",
+            "type": "checkbox",
+            "value": ""
+          }
+        ],
+        "dropdowns": [
+          {
+            "id": "",
+            "label": "Divers\nFrau\nHerr\nFirma",
+            "name": "salutation",
+            "options": [
+              {
+                "selected": false,
+                "text": "",
+                "value": ""
+              },
+              {
+                "selected": false,
+                "text": "Divers",
+                "value": "DIVERS"
+              },
+              {
+                "selected": false,
+                "text": "Frau",
+                "value": "FEMALE"
+              },
+              {
+                "selected": true,
+                "text": "Herr",
+                "value": "MALE"
+              },
+              {
+                "selected": false,
+                "text": "Firma",
+                "value": "COMPANY"
+              }
+            ],
+            "required": false,
+            "tag": "select"
+          },
+          {
+            "id": "",
+            "label": "genaues Datum\nflexibel\nab sofort",
+            "name": "moveInDateType",
+            "options": [
+              {
+                "selected": false,
+                "text": "",
+                "value": ""
+              },
+              {
+                "selected": false,
+                "text": "genaues Datum",
+                "value": "CONCRETE"
+              },
+              {
+                "selected": true,
+                "text": "flexibel",
+                "value": "FLEXIBLE"
+              },
+              {
+                "selected": false,
+                "text": "ab sofort",
+                "value": "FROM_NOW"
+              }
+            ],
+            "required": false,
+            "tag": "select"
+          },
+          {
+            "id": "",
+            "label": "Einpersonenhaushalt\nZwei Erwachsene\nFamilie\nWohngemeinschaft",
+            "name": "numberOfPersons",
+            "options": [
+              {
+                "selected": true,
+                "text": "",
+                "value": ""
+              },
+              {
+                "selected": false,
+                "text": "Einpersonenhaushalt",
+                "value": "ONE_PERSON"
+              },
+              {
+                "selected": false,
+                "text": "Zwei Erwachsene",
+                "value": "TWO_PERSON"
+              },
+              {
+                "selected": false,
+                "text": "Familie",
+                "value": "FAMILY"
+              },
+              {
+                "selected": false,
+                "text": "Wohngemeinschaft",
+                "value": "BIG_GROUP"
+              }
+            ],
+            "required": false,
+            "tag": "select"
+          },
+          {
+            "id": "",
+            "label": "Ja\nNein",
+            "name": "hasPets",
+            "options": [
+              {
+                "selected": true,
+                "text": "",
+                "value": ""
+              },
+              {
+                "selected": false,
+                "text": "Ja",
+                "value": "TRUE"
+              },
+              {
+                "selected": false,
+                "text": "Nein",
+                "value": "FALSE"
+              }
+            ],
+            "required": false,
+            "tag": "select"
+          },
+          {
+            "id": "",
+            "label": "employmentRelationship",
+            "name": "employmentRelationship",
+            "options": [
+              {
+                "selected": false,
+                "text": "",
+                "value": ""
+              },
+              {
+                "selected": true,
+                "text": "Angestellte:r",
+                "value": "PUBLIC_EMPLOYEE"
+              },
+              {
+                "selected": false,
+                "text": "Arbeiter:in",
+                "value": "WORKER"
+              },
+              {
+                "selected": false,
+                "text": "Selbstständige:r",
+                "value": "SELF_EMPLOYED"
+              },
+              {
+                "selected": false,
+                "text": "Beamter:Beamtin",
+                "value": "OFFICER"
+              },
+              {
+                "selected": false,
+                "text": "Auszubildende:r",
+                "value": "TRAINEE"
+              },
+              {
+                "selected": false,
+                "text": "Student:in",
+                "value": "STUDENT"
+              },
+              {
+                "selected": false,
+                "text": "Doktorand:in",
+                "value": "DOCTORAND"
+              },
+              {
+                "selected": false,
+                "text": "Hausfrau:Hausmann",
+                "value": "HOUSEWIFE"
+              },
+              {
+                "selected": false,
+                "text": "Arbeitssuchende:r",
+                "value": "UNEMPLOYED"
+              },
+              {
+                "selected": false,
+                "text": "Rentner:in",
+                "value": "RETIREE"
+              },
+              {
+                "selected": false,
+                "text": "Sonstiges",
+                "value": "OTHER"
+              }
+            ],
+            "required": false,
+            "tag": "select"
+          },
+          {
+            "id": "",
+            "label": "income",
+            "name": "income",
+            "options": [
+              {
+                "selected": false,
+                "text": "",
+                "value": ""
+              },
+              {
+                "selected": false,
+                "text": "< 500 €",
+                "value": "BELOW_500"
+              },
+              {
+                "selected": false,
+                "text": "500 - 1.000 €",
+                "value": "OVER_500_UPTO_1000"
+              },
+              {
+                "selected": false,
+                "text": "1.000 - 1.500 €",
+                "value": "OVER_1000_UPTO_1500"
+              },
+              {
+                "selected": false,
+                "text": "1.500 - 2.000 €",
+                "value": "OVER_1500_UPTO_2000"
+              },
+              {
+                "selected": false,
+                "text": "2.000 - 3.000 €",
+                "value": "OVER_2000_UPTO_3000"
+              },
+              {
+                "selected": true,
+                "text": "3.000 - 4.000 €",
+                "value": "OVER_3000_UPTO_4000"
+              },
+              {
+                "selected": false,
+                "text": "4.000 - 5.000 €",
+                "value": "OVER_4000_UPTO_5000"
+              },
+              {
+                "selected": false,
+                "text": "> 5.000 €",
+                "value": "OVER_5000"
+              }
+            ],
+            "required": false,
+            "tag": "select"
+          },
+          {
+            "id": "",
+            "label": "Vorhanden\nNicht vorhanden",
+            "name": "applicationPackageCompleted",
+            "options": [
+              {
+                "selected": false,
+                "text": "",
+                "value": ""
+              },
+              {
+                "selected": false,
+                "text": "Vorhanden",
+                "value": "TRUE"
+              },
+              {
+                "selected": true,
+                "text": "Nicht vorhanden",
+                "value": "FALSE"
+              }
+            ],
+            "required": false,
+            "tag": "select"
+          }
+        ],
+        "fields": [
+          {
+            "id": "relocation_vonplz",
+            "label": "Start-PLZ",
+            "name": "vonplz",
+            "placeholder": "Start-PLZ",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": ""
+          },
+          {
+            "id": "relocation_nachplz",
+            "label": "Ziel-PLZ",
+            "name": "nachplz",
+            "placeholder": "Ziel-PLZ",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "13355"
+          },
+          {
+            "id": "electricity-calc-zipcode",
+            "label": "Unknown",
+            "name": "",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "13355"
+          },
+          {
+            "id": "firstName",
+            "label": "Vorname",
+            "name": "firstName",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "Lars"
+          },
+          {
+            "id": "lastName",
+            "label": "Nachname *",
+            "name": "lastName",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "Schürmann"
+          },
+          {
+            "id": "emailAddress",
+            "label": "E-Mail *",
+            "name": "emailAddress",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "schuermann.lars@gmail.com"
+          },
+          {
+            "id": "phoneNumber",
+            "label": "Telefonnummer",
+            "name": "phoneNumber",
+            "placeholder": "",
+            "required": false,
+            "tag": "input",
+            "type": "text",
+            "value": "+49 176 62798885"
+          }
+        ],
+        "listing_id": "160819035",
+        "pre_filled": {
+          "applicationPackageCompleted": "FALSE",
+          "electricity-calc-zipcode": "13355",
+          "emailAddress": "schuermann.lars@gmail.com",
+          "employmentRelationship": "PUBLIC_EMPLOYEE",
+          "firstName": "Lars",
+          "hasPets": "",
+          "income": "OVER_3000_UPTO_4000",
+          "lastName": "Schürmann",
+          "moveInDateType": "FLEXIBLE",
+          "nachplz": "13355",
+          "numberOfPersons": "",
+          "phoneNumber": "+49 176 62798885",
+          "salutation": "MALE",
+          "sendUserProfile": "true"
+        },
+        "text_areas": [
+          {
+            "id": "g-recaptcha-response-100000",
+            "label": "g-recaptcha-response",
+            "name": "g-recaptcha-response",
+            "placeholder": "",
+            "required": false,
+            "tag": "textarea",
+            "value": ""
+          },
+          {
+            "id": "message",
+            "label": "Nachricht schreiben",
+            "name": "message",
+            "placeholder": "",
+            "required": false,
+            "tag": "textarea",
+            "value": ""
+          }
+        ]
+      },
+      "applied_date": "2025-08-01T14:48:23.224162",
+      "test_mode": true
+    }
+  },
+  "general_form_fields": {
+    "common_fields": {
+      "applicationPackageCompleted": {
+        "name": "applicationPackageCompleted",
+        "options": [
+          "TRUE",
+          "FALSE"
+        ],
+        "required": false,
+        "type": "select",
+        "value": "TRUE"
+      },
+      "city": {
+        "name": "city",
+        "required": true,
+        "type": "input",
+        "value": "Berlin"
+      },
+      "emailAddress": {
+        "name": "emailAddress",
+        "required": true,
+        "type": "input",
+        "value": "schuermann.lars@gmail.com"
+      },
+      "employmentRelationship": {
+        "name": "employmentRelationship",
+        "options": [
+          "PUBLIC_EMPLOYEE",
+          "WORKER",
+          "SELF_EMPLOYED",
+          "OFFICER",
+          "TRAINEE",
+          "STUDENT",
+          "DOCTORAND",
+          "HOUSEWIFE",
+          "UNEMPLOYED",
+          "RETIREE",
+          "OTHER"
+        ],
+        "required": false,
+        "type": "select",
+        "value": "PUBLIC_EMPLOYEE"
+      },
+      "firstName": {
+        "name": "firstName",
+        "required": true,
+        "type": "input",
+        "value": "Lars"
+      },
+      "hasPets": {
+        "name": "hasPets",
+        "options": [
+          "TRUE",
+          "FALSE"
+        ],
+        "required": false,
+        "type": "select",
+        "value": "FALSE"
+      },
+      "houseNumber": {
+        "name": "houseNumber",
+        "required": true,
+        "type": "input",
+        "value": "5"
+      },
+      "income": {
+        "name": "income",
+        "options": [
+          "BELOW_500",
+          "OVER_500_UPTO_1000",
+          "OVER_1000_UPTO_1500",
+          "OVER_1500_UPTO_2000",
+          "OVER_2000_UPTO_3000",
+          "OVER_3000_UPTO_4000",
+          "OVER_4000_UPTO_5000",
+          "OVER_5000"
+        ],
+        "required": false,
+        "type": "select",
+        "value": "OVER_3000_UPTO_4000"
+      },
+      "lastName": {
+        "name": "lastName",
+        "required": true,
+        "type": "input",
+        "value": "Schürmann"
+      },
+      "message": {
+        "name": "message",
+        "required": false,
+        "type": "textarea",
+        "value": "Sehr geehrte Damen und Herren,\n\nhiermit möchte ich mich um die ausgeschriebene Wohnung bewerben.\n\nIch bin eine zuverlässige und ruhige Person, die großen Wert auf ein gepflegtes Wohnumfeld legt. Bei Fragen stehe ich Ihnen gerne zur Verfügung.\n\nÜber eine positive Rückmeldung würde ich mich sehr freuen.\n\nMit freundlichen Grüßen\nLars Schürmann"
+      },
+      "moveInDateType": {
+        "name": "moveInDateType",
+        "options": [
+          "CONCRETE",
+          "FLEXIBLE",
+          "FROM_NOW"
+        ],
+        "required": false,
+        "type": "select",
+        "value": "FLEXIBLE"
+      },
+      "nachplz": {
+        "added_date": "2025-08-01 14:48:19",
+        "auto_added": true,
+        "label": "Ziel-PLZ",
+        "placeholder": "Ziel-PLZ",
+        "type": "input",
+        "value": ""
+      },
+      "numberOfPersons": {
+        "name": "numberOfPersons",
+        "options": [
+          "ONE_PERSON",
+          "TWO_PERSON",
+          "FAMILY",
+          "BIG_GROUP"
+        ],
+        "required": false,
+        "type": "select",
+        "value": "ONE_PERSON"
+      },
+      "phoneNumber": {
+        "name": "phoneNumber",
+        "required": false,
+        "type": "input",
+        "value": "+49 176 62798885"
+      },
+      "postcode": {
+        "name": "postcode",
+        "required": true,
+        "type": "input",
+        "value": "13353"
+      },
+      "salutation": {
+        "name": "salutation",
+        "options": [
+          "DIVERS",
+          "FEMALE",
+          "MALE",
+          "COMPANY"
+        ],
+        "required": true,
+        "type": "select",
+        "value": "MALE"
+      },
+      "selectedArticle": {
+        "added_date": "2025-08-01 14:48:52",
+        "auto_added": true,
+        "label": "12 Monate\nMindestlaufzeit\n12,99 €\n/ Monat",
+        "type": "checkbox",
+        "value": "false"
+      },
+      "sendUserProfile": {
+        "checked": true,
+        "name": "sendUserProfile",
+        "required": false,
+        "type": "checkbox",
+        "value": "true"
+      },
+      "street": {
+        "name": "street",
+        "required": true,
+        "type": "input",
+        "value": "Nordufer"
+      },
+      "vonplz": {
+        "added_date": "2025-08-01 14:48:19",
+        "auto_added": true,
+        "label": "Start-PLZ",
+        "placeholder": "Start-PLZ",
+        "type": "input",
+        "value": ""
+      }
+    }
+  },
+  "settings": {
+    "auto_add_fields": true,
+    "auto_apply": true,
+    "auto_start": true,
+    "check_interval_minutes": 2,
+    "download_listings": true,
+    "fast_mode": true,
+    "telegram": {
+      "enabled": true,
+      "bot_token": "8416732354:AAGpczb5gueXpL1Ef3wVmC4335Q-WvFoKaM",
+      "chat_id": "231196975",
+      "notify_missing_fields": true,
+      "notify_new_applications": true,
+      "notify_errors": true
+    },
+    "test_mode": true
+  }
+}
