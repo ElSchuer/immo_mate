@@ -56,6 +56,8 @@ listings.json
 saved_searches.json
 apartments_data.json
 collected_listings.json
+# Downloaded listings
+downloaded_listings/
 
 # Screenshots and debugging files
 screenshots/
