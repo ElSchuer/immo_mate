@@ -41,10 +41,32 @@ def log_to_web(level, message):
 def log_telegram_to_web(message_type, content, status='sent'):
     """Log Telegram message to web interface if available"""
     try:
+        # First try to use the direct web interface approach
         from web_interface import WebTelegramLogger
-        WebTelegramLogger.log_telegram_message(message_type, content, status)
-    except:
-        pass  # Web interface not available
+        WebTelegramLogger.log_telegram_message(message_type, content, status, {'is_bot': True})
+        main_logger.info(f"Logged Telegram {message_type} message to web interface: {content[:50]}...")
+    except ImportError:
+        # Web interface not available, skip silently
+        pass
+    except Exception as e:
+        # If there's any other error, try a different approach
+        try:
+            import requests
+            # Try to post to web interface API if it's running
+            payload = {
+                'type': message_type,
+                'content': content,
+                'status': status,
+                'timestamp': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+                'is_bot': True
+            }
+            response = requests.post('http://localhost:5000/api/log_telegram', 
+                                   json=payload, timeout=2)
+            if response.status_code == 200:
+                main_logger.info(f"Posted Telegram message to web API: {content[:50]}...")
+        except:
+            # If all fails, just continue silently
+            pass
 
 class ImmoScoutWebManipulator:
     def __init__(self, remote_debugging_port=9222):
@@ -175,6 +197,51 @@ class ImmoScoutWebManipulator:
         except Exception as e:
             print(f"❌ Error saving applications database: {e}")
 
+    def save_failed_application(self, obid, failure_reason, error_message="", listing_details=None):
+        """Save a failed application to the failed applications database"""
+        try:
+            failed_db_file = "failed_applications_db.json"
+            
+            # Load existing failed applications
+            try:
+                if os.path.exists(failed_db_file):
+                    with open(failed_db_file, 'r', encoding='utf-8') as f:
+                        failed_db = json.load(f)
+                else:
+                    failed_db = {'applications': {}}
+            except:
+                failed_db = {'applications': {}}
+            
+            # Add new failed application
+            failed_db['applications'][obid] = {
+                'failed_date': datetime.now().isoformat(),
+                'failure_reason': failure_reason,
+                'error_message': error_message,
+                'listing_details': listing_details or {}
+            }
+            failed_db['last_updated'] = datetime.now().isoformat()
+            
+            # Save to file
+            with open(failed_db_file, 'w', encoding='utf-8') as f:
+                json.dump(failed_db, f, indent=2, ensure_ascii=False)
+            
+            print(f"❌ Failed application saved for listing {obid}: {failure_reason}")
+            
+            # Send Telegram notification about the failure
+            if listing_details:
+                title = listing_details.get('title', 'Unknown listing')
+                price = listing_details.get('price', 'N/A')
+                address = listing_details.get('address', 'N/A')
+                
+                telegram_message = f"🚫 APPLICATION FAILED!\n\n📍 {title}\n💰 {price}\n📍 {address}\n\n❌ Reason: {failure_reason}\n📝 Error: {error_message}"
+                self.send_telegram_message(telegram_message)
+            
+            return True
+            
+        except Exception as e:
+            print(f"❌ Error saving failed application: {e}")
+            return False
+
     def send_telegram_message(self, message):
         """Send a message via Telegram bot"""
         try:
@@ -257,35 +324,131 @@ class ImmoScoutWebManipulator:
             print(f"Error sending missing fields notification: {e}")
 
     def notify_new_application(self, obid, listing_title="Unknown", success=True, test_mode=True):
-        """Send Telegram notification about new application"""
+        """Send Telegram notification about new application with detailed information"""
         try:
             telegram_settings = self.applications_db.get("settings", {}).get("telegram", {})
             
             if not telegram_settings.get("notify_new_applications", True):
                 return
             
+            # Get application data from database
+            application_data = self.applications_db.get("applied_listings", {}).get(obid, {})
+            application_fields = application_data.get("application_data", {})
+            listing_details = application_data.get("listing_details", {})
+            general_fields = self.applications_db.get("general_form_fields", {}).get("common_fields", {})
+            
+            # Build basic message
             if success:
                 status_emoji = "🧪" if test_mode else "✅"
                 status_text = "TEST MODE" if test_mode else "APPLIED"
-                message = f"{status_emoji} NEW APPLICATION {status_text}\n\n"
+                message = f"{status_emoji} NEW APPLICATION {status_text}!\n\n"
             else:
                 message = f"❌ APPLICATION FAILED\n\n"
             
-            message += f"📋 Listing ID: {obid}\n"
-            message += f"🏠 Title: {listing_title[:50]}...\n"
+            # Listing Information
+            message += f"🏠 {listing_details.get('title', listing_title)}\n"
+            message += f"� {listing_details.get('price', 'N/A')}\n"
+            message += f"📐 {listing_details.get('rooms', 'N/A')} • {listing_details.get('sqm', 'N/A')}\n"
+            message += f"📍 {listing_details.get('address', 'N/A')}\n\n"
             
-            if test_mode:
-                message += f"🧪 Mode: Test (not actually submitted)\n"
-            else:
-                message += f"🚀 Mode: Production (actually submitted)\n"
+            # Application Message (if available)
+            message_text = general_fields.get('message', {}).get('value', '')
+            if not message_text:
+                # Check if message was filled in this specific application
+                for text_area in application_fields.get('text_areas', []):
+                    if text_area.get('name') == 'message' and text_area.get('value'):
+                        message_text = text_area.get('value')
+                        break
             
-            message += f"⏰ Time: {datetime.now().strftime('%H:%M:%S')}\n"
-            message += f"🌐 View: https://www.immobilienscout24.de/expose/{obid}"
+            if message_text and message_text.strip():
+                message += f"📝 APPLICATION MESSAGE:\n{message_text[:200]}...\n\n" if len(message_text) > 200 else f"📝 APPLICATION MESSAGE:\n{message_text}\n\n"
+            
+            # Key Personal Information
+            personal_info = []
+            
+            # Process input fields
+            for field in application_fields.get('fields', []):
+                field_name = field.get('name', '')
+                field_value = field.get('value', '')
+                if field_value and field_value.strip():
+                    if field_name in ['firstName', 'lastName']:
+                        personal_info.append(f"👤 {field.get('label', field_name)}: {field_value}")
+                    elif field_name in ['emailAddress']:
+                        personal_info.append(f"📧 Email: {field_value}")
+                    elif field_name in ['phoneNumber']:
+                        personal_info.append(f"📱 Phone: {field_value}")
+                    elif field_name in ['city', 'postcode']:
+                        personal_info.append(f"📍 {field.get('label', field_name)}: {field_value}")
+                    elif field_name in ['incomeAmount']:
+                        personal_info.append(f"💰 Income: {field_value} €")
+                    elif field_name in ['numberOfAdults', 'numberOfKids']:
+                        personal_info.append(f"👥 {field.get('label', field_name)}: {field_value}")
+            
+            # Process dropdowns (important selections)
+            for field in application_fields.get('dropdowns', []):
+                selected_option = next((opt for opt in field.get('options', []) if opt.get('selected')), None)
+                if selected_option and selected_option.get('text'):
+                    field_name = field.get('name', '')
+                    selected_text = selected_option.get('text')
+                    if field_name in ['salutation']:
+                        personal_info.append(f"🎯 Salutation: {selected_text}")
+                    elif field_name in ['employmentRelationship']:
+                        personal_info.append(f"💼 Employment: {selected_text}")
+                    elif field_name in ['income']:
+                        personal_info.append(f"💰 Income Range: {selected_text}")
+                    elif field_name in ['moveInDateType']:
+                        personal_info.append(f"📅 Move-in: {selected_text}")
+                    elif field_name in ['hasPets']:
+                        personal_info.append(f"🐕 Pets: {selected_text}")
+            
+            # Add personal information if available
+            if personal_info:
+                message += f"👤 PERSONAL INFO:\n"
+                for info in personal_info[:8]:  # Limit to first 8 items to avoid too long messages
+                    message += f"• {info}\n"
+                if len(personal_info) > 8:
+                    message += f"• ... and {len(personal_info) - 8} more details\n"
+                message += "\n"
+            
+            # Important checkboxes/agreements
+            agreements = []
+            for field in application_fields.get('checkboxes', []):
+                if field.get('checked'):
+                    field_name = field.get('name', '')
+                    field_label = field.get('label', field_name)
+                    if 'profile' in field_name.lower() or 'privacy' in field_name.lower():
+                        agreements.append(f"✅ Profile sharing: Yes")
+                    elif 'newsletter' in field_name.lower():
+                        agreements.append(f"✅ Newsletter: Yes")
+                    elif 'relocation' in field_name.lower():
+                        agreements.append(f"✅ Relocation offers: Yes")
+            
+            if agreements:
+                message += f"📋 AGREEMENTS:\n"
+                for agreement in agreements:
+                    message += f"• {agreement}\n"
+                message += "\n"
+            
+            # Technical Details
+            message += f"🔧 TECHNICAL INFO:\n"
+            message += f"• ID: {obid}\n"
+            message += f"• Mode: {'Test (not submitted)' if test_mode else 'Live (submitted)'}\n"
+            message += f"• Time: {datetime.now().strftime('%H:%M:%S')}\n"
+            message += f"• Fields filled: {len(application_fields.get('fields', []))}\n"
+            
+            # Add link to listing
+            message += f"\n🌐 View listing: https://www.immobilienscout24.de/expose/{obid}"
             
             self.send_telegram_message(message)
             
         except Exception as e:
-            print(f"Error sending application notification: {e}")
+            print(f"Error sending detailed application notification: {e}")
+            # Fallback to simple notification
+            try:
+                fallback_message = f"{'🧪' if test_mode else '✅'} NEW APPLICATION {'TEST' if test_mode else 'SUBMITTED'}!\n\n📋 ID: {obid}\n🏠 {listing_title}\n⏰ {datetime.now().strftime('%H:%M:%S')}"
+                self.send_telegram_message(fallback_message)
+            except:
+                print(f"Failed to send even fallback notification for {obid}")
 
     def notify_error(self, error_message, context="General"):
         """Send Telegram notification about errors"""
@@ -684,11 +847,61 @@ class ImmoScoutWebManipulator:
         else:
             return ""
 
-    def fill_and_submit_application(self, obid, discovered_fields):
+    def fill_and_submit_application(self, obid, discovered_fields, listing_data=None):
         """Fill out the application form and submit (or simulate in test mode)"""
+        print("="*80)
+        print(f"PREMIUM DEBUG: STARTING fill_and_submit_application for listing {obid}")
+        print(f"PREMIUM DEBUG: Number of checkboxes discovered: {len(discovered_fields.get('checkboxes', []))}")
+        print("="*80)
+        
+        # Debug: Print all checkbox details
+        for i, field in enumerate(discovered_fields.get("checkboxes", [])):
+            field_name = field.get("name", "")
+            field_label = field.get("label", "")
+            print(f"PREMIUM DEBUG: Checkbox {i}: name='{field_name}', label='{repr(field_label)}'")
+        
         try:
             test_mode = self.applications_db.get("settings", {}).get("test_mode", True)
             fast_mode = self.applications_db.get("settings", {}).get("fast_mode", False)
+            
+            # Check for premium package requirements before filling any fields
+            premium_required = False
+            premium_details = ""
+            
+            print(f"PREMIUM DEBUG: Checking {len(discovered_fields.get('checkboxes', []))} checkboxes for premium indicators")
+            
+            for field in discovered_fields.get("checkboxes", []):
+                if field.get("name") == "selectedArticle":
+                    label = field.get("label", "")
+                    print(f"PREMIUM DEBUG: Found selectedArticle with label: {repr(label)}")
+                    
+                    # Check for premium indicators (including the encoded euro symbol)
+                    premium_indicators = ["€", "â‚¬", "Beliebt", "Premium", "Monate", "Mindestlaufzeit", "/", "Monat"]
+                    found_indicators = [indicator for indicator in premium_indicators if indicator in label]
+                    
+                    if found_indicators:
+                        premium_required = True
+                        premium_details = label.replace('\n', ' - ')
+                        print(f"PREMIUM DEBUG: PREMIUM DETECTED! Found indicators: {found_indicators}")
+                        print(f"PREMIUM DEBUG: Premium details: {premium_details}")
+                        break
+                    else:
+                        print(f"PREMIUM DEBUG: No premium indicators found in label")
+            
+            print(f"PREMIUM DEBUG: Premium required result: {premium_required}")
+            print("="*80)
+            
+            if premium_required:
+                # Save as failed application due to premium requirement
+                print(f"PREMIUM DEBUG: Saving failed application for {obid}")
+                self.save_failed_application(
+                    obid, 
+                    f"Premium package required: {premium_details}", 
+                    f"This listing requires a premium subscription: {premium_details}",
+                    listing_data
+                )
+                print(f"PREMIUM FAILURE: Application failed for listing {obid} - Premium package required")
+                return False
             
             print(f"📝 Filling application form for listing {obid}...")
             
@@ -1411,7 +1624,7 @@ class ImmoScoutWebManipulator:
                         # Ask user if they want to provide missing information
                         if self.ask_user_for_missing_fields(missing_fields):
                             # Proceed with application
-                            success = self.fill_and_submit_application(obid, discovered_fields)
+                            success = self.fill_and_submit_application(obid, discovered_fields, listing_data)
                             if success:
                                 self.mark_as_applied(obid, discovered_fields, listing_data)
                                 print(f"✅ Successfully applied to listing {obid}")
@@ -1426,7 +1639,7 @@ class ImmoScoutWebManipulator:
                             print(f"⏭️ Skipping application for listing {obid}")
                     else:
                         # All required fields available, proceed with application
-                        success = self.fill_and_submit_application(obid, discovered_fields)
+                        success = self.fill_and_submit_application(obid, discovered_fields, listing_data)
                         if success:
                             self.mark_as_applied(obid, discovered_fields, listing_data)
                             print(f"✅ Successfully applied to listing {obid}")

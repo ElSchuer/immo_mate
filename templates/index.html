@@ -330,6 +330,39 @@
             white-space: nowrap;
         }
 
+        /* Auto-refresh status styling */
+        .auto-refresh-status {
+            display: flex;
+            align-items: center;
+            margin-left: auto;
+        }
+
+        .auto-refresh-indicator {
+            font-size: 12px;
+            color: var(--success-color);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Link buttons styling */
+        .btn-sm {
+            padding: 4px 8px;
+            font-size: 0.8rem;
+            border-radius: 4px;
+            min-width: auto;
+        }
+
+        .btn-primary.btn-sm {
+            background-color: #007bff;
+            border-color: #007bff;
+        }
+
+        .btn-primary.btn-sm:hover {
+            background-color: #0056b3;
+            border-color: #004085;
+        }
+
         .no-applications {
             text-align: center;
             color: var(--text-color-secondary);
@@ -352,6 +385,129 @@
         .status-live {
             background-color: rgba(39, 174, 96, 0.2);
             color: var(--success-color);
+        }
+
+        /* Expandable Application Details */
+        .application-row {
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .application-row:hover {
+            background-color: rgba(255, 107, 53, 0.05) !important;
+        }
+
+        .application-row.expanded {
+            background-color: rgba(0, 168, 204, 0.05) !important;
+        }
+
+        .expand-icon {
+            transition: transform 0.3s ease;
+            width: 16px;
+            height: 16px;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        .expand-icon.expanded {
+            transform: rotate(90deg);
+        }
+
+        .application-details {
+            display: none;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .application-details.show {
+            display: block;
+        }
+
+        .details-section {
+            margin-bottom: 20px;
+        }
+
+        .details-section h4 {
+            color: var(--secondary-color);
+            margin-bottom: 10px;
+            font-size: 1rem;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 5px;
+        }
+
+        .field-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .field-item {
+            background: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .field-label {
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-right: 10px;
+        }
+
+        .field-value {
+            color: var(--text-secondary);
+            text-align: right;
+            flex: 1;
+        }
+
+        .field-value.empty {
+            font-style: italic;
+            color: #999;
+        }
+
+        .message-text {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+            white-space: pre-wrap;
+            font-family: inherit;
+            line-height: 1.5;
+            color: var(--text-primary);
+        }
+
+        /* Badge Styles */
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .badge-error {
+            background-color: rgba(231, 76, 60, 0.2);
+            color: var(--error-color);
+            border: 1px solid rgba(231, 76, 60, 0.3);
+        }
+
+        .badge-warning {
+            background-color: rgba(243, 156, 18, 0.2);
+            color: var(--warning-color);
+            border: 1px solid rgba(243, 156, 18, 0.3);
+        }
+
+        .badge-success {
+            background-color: rgba(39, 174, 96, 0.2);
+            color: var(--success-color);
+            border: 1px solid rgba(39, 174, 96, 0.3);
         }
 
         /* Telegram Chat */
@@ -843,9 +999,11 @@
                     <button class="btn btn-warning" id="testTelegramBtn">
                         <i class="fab fa-telegram"></i> Test Telegram
                     </button>
-                    <button class="btn btn-secondary" id="refreshBtn">
-                        <i class="fas fa-sync-alt"></i> Refresh
-                    </button>
+                    <div class="auto-refresh-status">
+                        <span class="auto-refresh-indicator" id="autoRefreshStatus">
+                            <i class="fas fa-sync-alt fa-spin" style="color: #27AE60;"></i> Auto-refresh active (30s)
+                        </span>
+                    </div>
                 </div>
 
                 <!-- Statistics -->
@@ -920,6 +1078,7 @@
                         <table class="applications-table" id="applicationsTable">
                             <thead>
                                 <tr>
+                                    <th style="width: 30px;"></th>
                                     <th>ID</th>
                                     <th>Title</th>
                                     <th>Price</th>
@@ -928,13 +1087,46 @@
                                     <th>Contact</th>
                                     <th>Applied</th>
                                     <th>Mode</th>
-                                    <th>Action</th>
+                                    <th>Links</th>
                                 </tr>
                             </thead>
                             <tbody id="applicationsList">
                                 <tr>
-                                    <td colspan="9" class="no-applications">
+                                    <td colspan="10" class="no-applications">
                                         No applications yet. Start monitoring to see applications.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Failed Applications List -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3 class="card-title">Failed Applications</h3>
+                        <i class="fas fa-exclamation-triangle card-icon" style="color: var(--error-color);"></i>
+                    </div>
+                    <div class="applications-table-container">
+                        <table class="applications-table" id="failedApplicationsTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Title</th>
+                                    <th>Price</th>
+                                    <th>Rooms</th>
+                                    <th>Size</th>
+                                    <th>Failed Date</th>
+                                    <th>Reason</th>
+                                    <th>Error</th>
+                                    <th>Links</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="failedApplicationsList">
+                                <tr>
+                                    <td colspan="10" class="no-applications">
+                                        No failed applications yet.
                                     </td>
                                 </tr>
                             </tbody>
@@ -980,6 +1172,44 @@
                 </div>
 
                 <div class="config-group">
+                    <h3><i class="fas fa-vial"></i> Failed Applications Testing</h3>
+                    <div class="form-group">
+                        <button class="btn btn-warning" onclick="addTestFailedApplication()">
+                            <i class="fas fa-plus-circle"></i> Add Test Failed Application
+                        </button>
+                        <small>Add a test failed application to see how the system handles failures</small>
+                    </div>
+                    <div class="form-group">
+                        <button class="btn btn-danger" onclick="validateApplicationFields()">
+                            <i class="fas fa-exclamation-triangle"></i> Validate Missing Fields
+                        </button>
+                        <small>Check applications for missing critical fields (like household size and pets) and move them to failed</small>
+                    </div>
+                    <div class="form-group">
+                        <button class="btn btn-warning" onclick="validateComprehensiveFields()">
+                            <i class="fas fa-search"></i> Comprehensive Field Validation
+                        </button>
+                        <small>Check ALL required fields, send Telegram notifications for missing values, and collect user feedback</small>
+                    </div>
+                    <div class="form-group">
+                        <button class="btn btn-info" onclick="showPendingFieldUpdates()">
+                            <i class="fas fa-clock"></i> Show Pending Field Updates
+                        </button>
+                        <small>View applications waiting for user input via Telegram</small>
+                    </div>
+                </div>
+
+                <div class="config-group">
+                    <h3><i class="fas fa-envelope"></i> Telegram Testing</h3>
+                    <div class="form-group">
+                        <button class="btn btn-info" onclick="testDetailedTelegramNotification()">
+                            <i class="fab fa-telegram"></i> Test Detailed Application Notification
+                        </button>
+                        <small>Send a detailed Telegram notification for the first application</small>
+                    </div>
+                </div>
+
+                <div class="config-group">
                     <h3><i class="fas fa-bell"></i> Notification Settings</h3>
                     <div class="form-group">
                         <label>
@@ -1017,21 +1247,6 @@
                 </div>
 
                 <div class="config-group">
-                    <h3><i class="fas fa-save"></i> Save System Configuration</h3>
-                    <button class="btn btn-primary" id="saveSystemConfigBtn">
-                        <i class="fas fa-save"></i> Save System Settings
-                    </button>
-                </div>
-            </div>
-
-            <!-- Application Configuration Section -->
-            <div id="app-config" class="config-section">
-                <div class="config-header">
-                    <h2><i class="fas fa-sliders-h"></i> Application Configuration</h2>
-                    <p>Settings for apartment applications and field management</p>
-                </div>
-
-                <div class="config-group">
                     <h3><i class="fas fa-cog"></i> Application Behavior</h3>
                     <div class="form-group">
                         <label>
@@ -1045,6 +1260,27 @@
                         </label>
                         <small>Automatically apply to new listings that match your criteria</small>
                     </div>
+                    <div class="form-group" id="clearTestDataGroup" style="display: none;">
+                        <button class="btn btn-danger" id="clearTestDataBtn">
+                            <i class="fas fa-trash"></i> Clear Test Data
+                        </button>
+                        <small>Remove all applied and saved listings to test with the same data again (only available in test mode)</small>
+                    </div>
+                </div>
+
+                <div class="config-group">
+                    <h3><i class="fas fa-save"></i> Save System Configuration</h3>
+                    <button class="btn btn-primary" id="saveSystemConfigBtn">
+                        <i class="fas fa-save"></i> Save System Settings
+                    </button>
+                </div>
+            </div>
+
+            <!-- Application Configuration Section -->
+            <div id="app-config" class="config-section">
+                <div class="config-header">
+                    <h2><i class="fas fa-sliders-h"></i> Application Configuration</h2>
+                    <p>Settings for apartment applications and field management</p>
                 </div>
 
                 <div class="config-group">
@@ -1350,12 +1586,22 @@
         }
 
         function loadTelegramMessages() {
-            console.log('Loading Telegram messages...');
+            console.log('📱 Loading Telegram messages...');
             fetch('/api/telegram_messages')
-                .then(response => response.json())
+                .then(response => {
+                    console.log('📱 Telegram API response status:', response.status);
+                    return response.json();
+                })
                 .then(messages => {
-                    console.log('Telegram messages received:', messages);
+                    console.log('📱 Telegram messages received:', messages.length, 'messages');
+                    console.log('📱 Message details:', messages);
+                    
                     const telegramChat = document.getElementById('telegramChat');
+                    if (!telegramChat) {
+                        console.error('📱 Telegram chat element not found!');
+                        return;
+                    }
+                    
                     telegramChat.innerHTML = ''; // Clear existing messages
                     
                     if (messages.length === 0) {
@@ -1364,42 +1610,57 @@
                         messageContainer.className = 'chat-message-container system';
                         messageContainer.innerHTML = `
                             <div class="chat-bubble system">
-                                <div class="message-text">No messages yet. Configure Telegram bot to start receiving notifications.</div>
+                                <div class="message-text">
+                                    <i class="fas fa-info-circle"></i> No Telegram messages yet.<br>
+                                    <small>Messages will appear here when the bot sends notifications or when you interact with it.</small>
+                                </div>
                                 <div class="message-meta">
-                                    <span class="message-time">System</span>
+                                    <span class="message-time">System • ${new Date().toLocaleTimeString()}</span>
                                 </div>
                             </div>
                         `;
                         telegramChat.appendChild(messageContainer);
-                        console.log('No messages found, showing default message');
+                        console.log('📱 No messages found, showing default message');
                     } else {
-                        console.log(`Processing ${messages.length} messages`);
+                        console.log(`📱 Processing ${messages.length} messages`);
                         messages.forEach((message, index) => {
-                            console.log(`Adding message ${index + 1}:`, message);
-                            addTelegramMessage(message);
+                            console.log(`📱 Adding message ${index + 1}:`, message);
+                            try {
+                                addTelegramMessage(message);
+                            } catch (error) {
+                                console.error(`📱 Error adding message ${index + 1}:`, error);
+                            }
                         });
-                        scrollToBottom();
+                        
+                        // Auto-scroll to bottom
+                        setTimeout(() => {
+                            scrollToBottom();
+                        }, 100);
                     }
                 })
                 .catch(error => {
-                    console.error('Error loading Telegram messages:', error);
+                    console.error('📱 Error loading Telegram messages:', error);
                     const telegramChat = document.getElementById('telegramChat');
-                    telegramChat.innerHTML = `
-                        <div class="chat-message-container error">
-                            <div class="chat-bubble error">
-                                <div class="message-text">Error loading messages: ${error.message}</div>
-                                <div class="message-meta">
-                                    <span class="message-time">Error</span>
+                    if (telegramChat) {
+                        telegramChat.innerHTML = `
+                            <div class="chat-message-container error">
+                                <div class="chat-bubble error">
+                                    <div class="message-text">
+                                        <i class="fas fa-exclamation-triangle"></i> Error loading messages: ${error.message}
+                                    </div>
+                                    <div class="message-meta">
+                                        <span class="message-time">Error • ${new Date().toLocaleTimeString()}</span>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    `;
+                        `;
+                    }
                 });
         }
         
-        // Auto-refresh Telegram messages every 30 seconds
+        // Auto-refresh Telegram messages every 15 seconds for better real-time updates
         function startTelegramAutoRefresh() {
-            console.log('Starting Telegram auto-refresh (30s intervals)');
+            console.log('Starting Telegram auto-refresh (15s intervals)');
             
             // Initial load
             loadTelegramMessages();
@@ -1408,7 +1669,7 @@
             setInterval(() => {
                 console.log('Auto-refreshing Telegram messages...');
                 loadTelegramMessages();
-            }, 30000); // 30 seconds
+            }, 15000); // 15 seconds - more frequent for testing
         }
 
         function loadApplications() {
@@ -1420,7 +1681,7 @@
                 })
                 .then(data => {
                     console.log('Applications data received:', data);
-                    const tableBody = document.querySelector('#applications-list tbody');
+                    const tableBody = document.querySelector('#applicationsTable tbody');
                     
                     if (!tableBody) {
                         console.error('Applications table body not found');
@@ -1429,12 +1690,18 @@
                     
                     if (data.applications && data.applications.length > 0) {
                         console.log(`Processing ${data.applications.length} applications`);
-                        tableBody.innerHTML = data.applications.map(app => {
+                        
+                        let html = '';
+                        data.applications.forEach((app, index) => {
                             const listingDetails = app.listing_details || {};
                             const hasArchived = app.has_archived || false;
                             
-                            return `
-                                <tr>
+                            // Main application row
+                            html += `
+                                <tr class="application-row" onclick="toggleApplicationDetails('${app.obid}', ${index})" data-obid="${app.obid}">
+                                    <td>
+                                        <i class="fas fa-chevron-right expand-icon" id="icon-${index}"></i>
+                                    </td>
                                     <td>${app.obid}</td>
                                     <td class="listing-title" title="${listingDetails.title || 'N/A'}">${listingDetails.title || 'N/A'}</td>
                                     <td>${listingDetails.price || 'N/A'}</td>
@@ -1443,24 +1710,590 @@
                                     <td class="contact-name" title="${listingDetails.contact_name || 'N/A'}">${listingDetails.contact_name || 'N/A'}</td>
                                     <td>${app.date}</td>
                                     <td>${app.mode}</td>
+                                    <td onclick="event.stopPropagation();" style="text-align: center;">
+                                        <div style="display: flex; gap: 5px; justify-content: center; flex-wrap: wrap;">
+                                            <button onclick="window.open('${app.immoscout_url}', '_blank')" class="btn btn-primary btn-sm" title="View on ImmoScout24">
+                                                <i class="fas fa-external-link-alt"></i> ImmoScout
+                                            </button>
+                                            ${hasArchived ? 
+                                                `<button onclick="window.open('/listing/${app.obid}', '_blank')" class="btn btn-secondary btn-sm" title="View archived version">
+                                                    <i class="fas fa-archive"></i> Archive
+                                                </button>` : 
+                                                '<span class="text-muted" style="font-size: 0.8rem;">No Archive</span>'
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr class="application-details" id="details-${app.obid}" style="display: none;">
+                                    <td colspan="10">
+                                        <div class="details-loading" id="loading-${app.obid}">
+                                            <i class="fas fa-spinner fa-spin"></i> Loading application details...
+                                        </div>
+                                        <div class="details-content" id="content-${app.obid}" style="display: none;">
+                                            <!-- Details will be loaded here -->
+                                        </div>
+                                    </td>
+                                </tr>
+                            `;
+                        });
+                        
+                        tableBody.innerHTML = html;
+                    } else {
+                        console.log('No applications found');
+                        tableBody.innerHTML = '<tr><td colspan="10" class="no-applications">No applications found</td></tr>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading applications:', error);
+                    const tableBody = document.querySelector('#applicationsTable tbody');
+                    tableBody.innerHTML = '<tr><td colspan="10" class="no-applications">Error loading applications</td></tr>';
+                });
+        }
+
+        function toggleApplicationDetails(obid, index) {
+            const detailsRow = document.getElementById(`details-${obid}`);
+            const icon = document.getElementById(`icon-${index}`);
+            const mainRow = document.querySelector(`[data-obid="${obid}"]`);
+            const loadingDiv = document.getElementById(`loading-${obid}`);
+            const contentDiv = document.getElementById(`content-${obid}`);
+            
+            if (detailsRow.style.display === 'none') {
+                // Show details
+                detailsRow.style.display = 'table-row';
+                icon.classList.add('expanded');
+                mainRow.classList.add('expanded');
+                
+                // Load details if not already loaded
+                if (contentDiv.style.display === 'none') {
+                    loadApplicationDetails(obid);
+                }
+            } else {
+                // Hide details
+                detailsRow.style.display = 'none';
+                icon.classList.remove('expanded');
+                mainRow.classList.remove('expanded');
+            }
+        }
+
+        function loadApplicationDetails(obid) {
+            const loadingDiv = document.getElementById(`loading-${obid}`);
+            const contentDiv = document.getElementById(`content-${obid}`);
+            
+            fetch(`/api/applications/${obid}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.application_details) {
+                        const details = data.application_details;
+                        const fields = details.application_fields;
+                        
+                        let html = '<div class="application-details-container">';
+                        
+                        // Application Message
+                        if (fields.message_text && fields.message_text.trim()) {
+                            html += `
+                                <div class="details-section">
+                                    <h4><i class="fas fa-envelope"></i> Application Message</h4>
+                                    <div class="message-text">${escapeHtml(fields.message_text)}</div>
+                                </div>
+                            `;
+                        }
+                        
+                        // Input Fields
+                        if (fields.input_fields && fields.input_fields.length > 0) {
+                            const nonEmptyFields = fields.input_fields.filter(field => field.value && field.value.trim());
+                            if (nonEmptyFields.length > 0) {
+                                html += `
+                                    <div class="details-section">
+                                        <h4><i class="fas fa-edit"></i> Personal Information</h4>
+                                        <div class="field-grid">
+                                `;
+                                nonEmptyFields.forEach(field => {
+                                    html += `
+                                        <div class="field-item">
+                                            <span class="field-label">${field.label || field.name}</span>
+                                            <span class="field-value">${escapeHtml(field.value)}</span>
+                                        </div>
+                                    `;
+                                });
+                                html += '</div></div>';
+                            }
+                        }
+                        
+                        // Dropdown Selections
+                        if (fields.dropdowns && fields.dropdowns.length > 0) {
+                            const filledDropdowns = fields.dropdowns.filter(field => field.selected_value && field.selected_value.trim());
+                            if (filledDropdowns.length > 0) {
+                                html += `
+                                    <div class="details-section">
+                                        <h4><i class="fas fa-list"></i> Selections</h4>
+                                        <div class="field-grid">
+                                `;
+                                filledDropdowns.forEach(field => {
+                                    const displayLabel = field.label && field.label.includes('\\n') ? 
+                                        field.name.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase()) : 
+                                        field.label || field.name;
+                                    html += `
+                                        <div class="field-item">
+                                            <span class="field-label">${displayLabel}</span>
+                                            <span class="field-value">${escapeHtml(field.selected_value)}</span>
+                                        </div>
+                                    `;
+                                });
+                                html += '</div></div>';
+                            }
+                        }
+                        
+                        // Checkboxes
+                        if (fields.checkboxes && fields.checkboxes.length > 0) {
+                            const checkedBoxes = fields.checkboxes.filter(field => field.checked);
+                            if (checkedBoxes.length > 0) {
+                                html += `
+                                    <div class="details-section">
+                                        <h4><i class="fas fa-check-square"></i> Agreements & Options</h4>
+                                        <div class="field-grid">
+                                `;
+                                checkedBoxes.forEach(field => {
+                                    html += `
+                                        <div class="field-item">
+                                            <span class="field-label">${field.label || field.name}</span>
+                                            <span class="field-value" style="color: #27AE60;"><i class="fas fa-check"></i> Yes</span>
+                                        </div>
+                                    `;
+                                });
+                                html += '</div></div>';
+                            }
+                        }
+                        
+                        // Application Metadata
+                        html += `
+                            <div class="details-section">
+                                <h4><i class="fas fa-info-circle"></i> Application Info</h4>
+                                <div class="field-grid">
+                                    <div class="field-item">
+                                        <span class="field-label">Applied Date</span>
+                                        <span class="field-value">${new Date(details.applied_date).toLocaleString()}</span>
+                                    </div>
+                                    <div class="field-item">
+                                        <span class="field-label">Mode</span>
+                                        <span class="field-value">${details.test_mode ? 'Test Mode' : 'Live Mode'}</span>
+                                    </div>
+                                    <div class="field-item">
+                                        <span class="field-label">Listing ID</span>
+                                        <span class="field-value">${obid}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        
+                        html += '</div>';
+                        
+                        loadingDiv.style.display = 'none';
+                        contentDiv.innerHTML = html;
+                        contentDiv.style.display = 'block';
+                    } else {
+                        loadingDiv.style.display = 'none';
+                        contentDiv.innerHTML = '<div class="error-message">Error loading application details</div>';
+                        contentDiv.style.display = 'block';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading application details:', error);
+                    loadingDiv.style.display = 'none';
+                    contentDiv.innerHTML = '<div class="error-message">Error loading application details</div>';
+                    contentDiv.style.display = 'block';
+                });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function loadFailedApplications() {
+            console.log('Loading failed applications...');
+            fetch('/api/failed-applications')
+                .then(response => {
+                    console.log('Failed applications response:', response.status, response.statusText);
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('Failed applications data received:', data);
+                    const tableBody = document.querySelector('#failedApplicationsTable tbody');
+                    
+                    if (!tableBody) {
+                        console.error('Failed applications table body not found');
+                        return;
+                    }
+                    
+                    if (data.failed_applications && data.failed_applications.length > 0) {
+                        console.log(`Processing ${data.failed_applications.length} failed applications`);
+                        tableBody.innerHTML = data.failed_applications.map(app => {
+                            const listingDetails = app.listing_details || {};
+                            
+                            return `
+                                <tr style="background-color: rgba(231, 76, 60, 0.05);">
+                                    <td>${app.obid}</td>
+                                    <td class="listing-title" title="${listingDetails.title || 'N/A'}">${listingDetails.title || 'N/A'}</td>
+                                    <td>${listingDetails.price || 'N/A'}</td>
+                                    <td>${listingDetails.rooms || 'N/A'}</td>
+                                    <td>${listingDetails.sqm || 'N/A'}</td>
+                                    <td>${app.date}</td>
+                                    <td><span class="badge badge-error">${app.reason || 'Unknown'}</span></td>
+                                    <td title="${app.error_message || ''}">${app.error_message ? (app.error_message.length > 50 ? app.error_message.substring(0, 50) + '...' : app.error_message) : 'N/A'}</td>
+                                    <td style="text-align: center;">
+                                        <button onclick="window.open('${app.immoscout_url}', '_blank')" class="btn btn-primary btn-sm" title="View on ImmoScout24">
+                                            <i class="fas fa-external-link-alt"></i> ImmoScout
+                                        </button>
+                                    </td>
                                     <td>
-                                        ${hasArchived ? 
-                                            `<button onclick="window.open('/listing/${app.obid}', '_blank')" class="btn btn-secondary btn-sm">View Archived</button>` : 
-                                            '<span class="text-muted">No Archive</span>'
-                                        }
+                                        <button onclick="retryFailedApplication('${app.obid}')" class="btn btn-primary btn-sm">Retry</button>
+                                        <button onclick="removeFailedApplication('${app.obid}')" class="btn btn-secondary btn-sm">Remove</button>
                                     </td>
                                 </tr>
                             `;
                         }).join('');
                     } else {
-                        console.log('No applications found');
-                        tableBody.innerHTML = '<tr><td colspan="9" class="no-applications">No applications found</td></tr>';
+                        console.log('No failed applications found');
+                        tableBody.innerHTML = '<tr><td colspan="10" class="no-applications">No failed applications yet.</td></tr>';
                     }
                 })
                 .catch(error => {
-                    console.error('Error loading applications:', error);
-                    const tableBody = document.querySelector('#applications-list tbody');
-                    tableBody.innerHTML = '<tr><td colspan="9" class="no-applications">Error loading applications</td></tr>';
+                    console.error('Error loading failed applications:', error);
+                    const tableBody = document.querySelector('#failedApplicationsTable tbody');
+                    tableBody.innerHTML = '<tr><td colspan="10" class="no-applications">Error loading failed applications</td></tr>';
+                });
+        }
+
+        function retryFailedApplication(obid) {
+            // TODO: Implement retry functionality
+            alert('Retry functionality will be implemented in the next update');
+        }
+
+        function removeFailedApplication(obid) {
+            if (confirm('Are you sure you want to remove this failed application record?')) {
+                fetch('/api/failed-applications/' + obid, {
+                    method: 'DELETE'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        loadFailedApplications(); // Refresh the table
+                    } else {
+                        alert('Error removing failed application: ' + (data.error || 'Unknown error'));
+                    }
+                })
+                .catch(error => {
+                    console.error('Error removing failed application:', error);
+                    alert('Error removing failed application');
+                });
+            }
+        }
+
+        function addTestFailedApplication() {
+            const testData = {
+                obid: 'TEST' + Date.now(),
+                failure_reason: 'Premium Required',
+                error_message: 'This listing requires a premium subscription to apply. Unable to submit application without premium account.',
+                listing_details: {
+                    title: 'Premium Test Apartment - ' + new Date().toLocaleTimeString(),
+                    price: '1,850 €',
+                    rooms: '3 Zi.',
+                    sqm: '75 m²',
+                    contact_name: 'Premium Properties',
+                    address: 'Prenzlauer Berg, Berlin',
+                    saved_search: 'Test'
+                }
+            };
+
+            fetch('/api/failed-applications', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(testData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('✅ Test failed application added successfully!', 'success');
+                    loadFailedApplications(); // Refresh the table
+                } else {
+                    showNotification('❌ Error adding test failed application: ' + (data.error || 'Unknown error'), 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error adding test failed application:', error);
+                showNotification('❌ Error adding test failed application', 'error');
+            });
+        }
+
+        function validateApplicationFields() {
+            if (!confirm('This will check all applications for missing critical fields (like household size and pets) and move incomplete applications to the failed list. Continue?')) {
+                return;
+            }
+            
+            const originalText = event.target.innerHTML;
+            event.target.disabled = true;
+            event.target.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Validating Fields...';
+            
+            fetch('/api/validate-application-fields', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                event.target.disabled = false;
+                event.target.innerHTML = originalText;
+                
+                if (data.success) {
+                    const summary = data.summary;
+                    let message = `✅ Field validation completed!`;
+                    message += `\n\n📊 Results:`;
+                    message += `\n• Total applications checked: ${summary.total_validated}`;
+                    message += `\n• Applications with missing fields: ${summary.applications_with_missing_fields}`;
+                    message += `\n• Applications moved to failed: ${summary.total_moved}`;
+                    
+                    if (data.moved_applications.length > 0) {
+                        message += `\n\n❌ Moved applications:`;
+                        data.moved_applications.forEach(app => {
+                            message += `\n• ${app.obid}: ${app.missing_fields.join(', ')}`;
+                        });
+                    } else {
+                        message += `\n\n✨ All applications have complete required fields!`;
+                    }
+                    
+                    showNotification(message, 'success');
+                    
+                    // Refresh both tables
+                    loadApplications();
+                    loadFailedApplications();
+                } else {
+                    showNotification('❌ Field validation failed: ' + (data.error || 'Unknown error'), 'error');
+                }
+            })
+            .catch(error => {
+                event.target.disabled = false;
+                event.target.innerHTML = originalText;
+                console.error('Error validating fields:', error);
+                showNotification('❌ Error during field validation: ' + error.message, 'error');
+            });
+        }
+
+        function validateComprehensiveFields() {
+            if (!confirm('This will check ALL applications for missing required fields, send Telegram notifications for incomplete applications, and allow users to provide missing values. Continue?')) {
+                return;
+            }
+
+            const originalText = event.target.innerHTML;
+            event.target.disabled = true;
+            event.target.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Validating All Fields...';
+
+            fetch('/api/validate-comprehensive-fields', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                event.target.disabled = false;
+                event.target.innerHTML = originalText;
+
+                if (data.success) {
+                    const summary = data.summary;
+                    let message = `✅ Comprehensive field validation completed!`;
+                    message += `\n\n📊 Results:`;
+                    message += `\n• Total applications checked: ${summary.total_validated}`;
+                    message += `\n• Applications with critical missing fields: ${summary.applications_with_critical_missing}`;
+                    message += `\n• Applications with important missing fields: ${summary.applications_with_important_missing}`;
+                    message += `\n• Applications moved to failed: ${summary.total_moved_to_failed}`;
+                    message += `\n• Telegram notifications sent: ${summary.total_notifications_sent}`;
+
+                    if (data.moved_applications.length > 0) {
+                        message += `\n\n❌ Moved to failed (critical fields missing):`;
+                        data.moved_applications.forEach(app => {
+                            message += `\n• ${app.obid}: ${app.missing_critical_fields.join(', ')}`;
+                        });
+                    }
+
+                    if (data.notifications_sent.length > 0) {
+                        message += `\n\n📱 Telegram notifications sent for:`;
+                        data.notifications_sent.forEach(app => {
+                            message += `\n• ${app.obid}: ${app.missing_fields.join(', ')}`;
+                        });
+                    }
+
+                    if (data.moved_applications.length === 0 && data.notifications_sent.length === 0) {
+                        message += `\n\n✨ All applications have complete required fields!`;
+                    }
+
+                    showNotification(message, 'success');
+
+                    // Refresh all tables
+                    loadApplications();
+                    loadFailedApplications();
+                    loadPendingFieldUpdates();
+                } else {
+                    showNotification('❌ Comprehensive field validation failed: ' + (data.error || 'Unknown error'), 'error');
+                }
+            })
+            .catch(error => {
+                event.target.disabled = false;
+                event.target.innerHTML = originalText;
+                console.error('Error during comprehensive validation:', error);
+                showNotification('❌ Error during comprehensive field validation: ' + error.message, 'error');
+            });
+        }
+
+        function showPendingFieldUpdates() {
+            const modalHtml = `
+                <div class="modal fade" id="pendingFieldUpdatesModal" tabindex="-1" role="dialog">
+                    <div class="modal-dialog modal-lg" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Pending Field Updates</h5>
+                                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                            </div>
+                            <div class="modal-body">
+                                <div id="pendingUpdatesContainer">
+                                    <div class="d-flex justify-content-center">
+                                        <i class="fas fa-spinner fa-spin fa-2x"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                                <button type="button" class="btn btn-primary" onclick="refreshPendingUpdates()">
+                                    <i class="fas fa-sync-alt"></i> Refresh
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Remove existing modal if any
+            $('#pendingFieldUpdatesModal').remove();
+            
+            // Add modal to page
+            $('body').append(modalHtml);
+            
+            // Show modal
+            $('#pendingFieldUpdatesModal').modal('show');
+            
+            // Load pending updates
+            loadPendingFieldUpdates();
+        }
+
+        function loadPendingFieldUpdates() {
+            fetch('/api/pending-field-updates')
+            .then(response => response.json())
+            .then(data => {
+                const container = document.getElementById('pendingUpdatesContainer');
+                
+                if (data.pending_field_updates.length === 0) {
+                    container.innerHTML = `
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> No pending field updates at this time.
+                        </div>
+                    `;
+                    return;
+                }
+
+                let html = `
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>OBID</th>
+                                    <th>Missing Fields</th>
+                                    <th>Request Date</th>
+                                    <th>Status</th>
+                                    <th>Telegram Notified</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+
+                data.pending_field_updates.forEach(update => {
+                    const requestDate = new Date(update.request_date).toLocaleDateString('de-DE');
+                    const telegramStatus = update.telegram_notified ? 
+                        '<span class="badge badge-success">Yes</span>' : 
+                        '<span class="badge badge-warning">No</span>';
+                    
+                    html += `
+                        <tr>
+                            <td><code>${update.obid}</code></td>
+                            <td>${update.missing_field_names.join(', ')}</td>
+                            <td>${requestDate}</td>
+                            <td>
+                                <span class="badge badge-warning">${update.status}</span>
+                            </td>
+                            <td>${telegramStatus}</td>
+                        </tr>
+                    `;
+                });
+
+                html += `
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+
+                container.innerHTML = html;
+            })
+            .catch(error => {
+                console.error('Error loading pending field updates:', error);
+                document.getElementById('pendingUpdatesContainer').innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle"></i> Error loading pending field updates: ${error.message}
+                    </div>
+                `;
+            });
+        }
+
+        function refreshPendingUpdates() {
+            loadPendingFieldUpdates();
+        }
+
+        function testDetailedTelegramNotification() {
+            // Get the first application from the current list
+            fetch('/api/applications')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.applications && data.applications.length > 0) {
+                        const firstApp = data.applications[0];
+                        
+                        // Send test notification for this application
+                        fetch('/api/test-telegram-notification', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({ obid: firstApp.obid })
+                        })
+                        .then(response => response.json())
+                        .then(result => {
+                            if (result.success) {
+                                showNotification('✅ Detailed Telegram notification sent successfully!', 'success');
+                            } else {
+                                showNotification('❌ Error sending notification: ' + (result.error || 'Unknown error'), 'error');
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Error sending test notification:', error);
+                            showNotification('❌ Error sending test notification', 'error');
+                        });
+                    } else {
+                        showNotification('❌ No applications available to test with', 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading applications for test:', error);
+                    showNotification('❌ Error loading applications for test', 'error');
                 });
         }
 
@@ -1492,6 +2325,9 @@
                     document.getElementById('maxPrice').value = filters.max_price || '';
                     document.getElementById('minRooms').value = filters.min_rooms || '';
                     document.getElementById('maxRooms').value = filters.max_rooms || '';
+                    
+                    // Update clear button visibility based on test mode
+                    toggleClearButton();
                 });
         }
 
@@ -1550,6 +2386,55 @@
             });
         }
 
+        function clearTestData() {
+            if (!confirm('Are you sure you want to clear all test data? This will remove all applied and saved listings, allowing you to test with the same data again.')) {
+                return;
+            }
+            
+            fetch('/api/clear_test_data', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    let message = `✅ Test data cleared! Removed ${result.cleared_applied} applied and ${result.cleared_saved} saved listings`;
+                    
+                    // Add pending field updates count if available
+                    if (result.cleared_pending_updates !== undefined && result.cleared_pending_updates > 0) {
+                        message += `, and ${result.cleared_pending_updates} pending field update requests`;
+                    }
+                    message += '.';
+                    
+                    showNotification(message, 'success');
+                    // Refresh the applications table
+                    loadApplications();
+                    loadFailedApplications();
+                } else {
+                    showNotification('Failed to clear test data: ' + result.error, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error clearing test data:', error);
+                showNotification('Error clearing test data: ' + error.message, 'error');
+            });
+        }
+
+        function toggleClearButton() {
+            const testModeCheckbox = document.getElementById('testMode');
+            const clearTestDataGroup = document.getElementById('clearTestDataGroup');
+            
+            if (testModeCheckbox && clearTestDataGroup) {
+                if (testModeCheckbox.checked) {
+                    clearTestDataGroup.style.display = 'block';
+                } else {
+                    clearTestDataGroup.style.display = 'none';
+                }
+            }
+        }
+
         // Event listeners
         document.getElementById('startBtn').addEventListener('click', () => {
             fetch('/api/start_monitoring', {method: 'POST'})
@@ -1589,12 +2474,27 @@
                 });
         });
 
-        document.getElementById('refreshBtn').addEventListener('click', () => {
-            loadStatus();
-            loadApplications();
-            loadTelegramMessages();
-            showNotification('Data refreshed!');
-        });
+        // Global auto-refresh functionality
+        function startGlobalAutoRefresh() {
+            console.log('Starting global auto-refresh (30s intervals)');
+            
+            setInterval(() => {
+                console.log('Auto-refreshing dashboard data...');
+                loadStatus();
+                loadApplications();
+                loadFailedApplications();
+                loadTelegramMessages();
+                
+                // Update refresh indicator
+                const indicator = document.getElementById('autoRefreshStatus');
+                if (indicator) {
+                    indicator.innerHTML = '<i class="fas fa-sync-alt fa-spin" style="color: #27AE60;"></i> Auto-refreshed now';
+                    setTimeout(() => {
+                        indicator.innerHTML = '<i class="fas fa-sync-alt fa-spin" style="color: #27AE60;"></i> Auto-refresh active (30s)';
+                    }, 2000);
+                }
+            }, 30000); // 30 seconds
+        }
 
                 function setupTelegram() {
             const botToken = document.getElementById('botToken').value;
@@ -1661,6 +2561,8 @@
             const autoSetupTelegramBtn = document.getElementById('autoSetupTelegramBtn');
             const scrollToBottomBtn = document.getElementById('scrollToBottom');
             const telegramChat = document.getElementById('telegramChat');
+            const clearTestDataBtn = document.getElementById('clearTestDataBtn');
+            const testModeCheckbox = document.getElementById('testMode');
             
             if (saveSystemConfigBtn) {
                 saveSystemConfigBtn.addEventListener('click', () => saveConfiguration('system'));
@@ -1684,6 +2586,18 @@
                 scrollToBottomBtn.addEventListener('click', scrollToBottom);
             } else {
                 console.warn('scrollToBottomBtn not found');
+            }
+            
+            if (clearTestDataBtn) {
+                clearTestDataBtn.addEventListener('click', clearTestData);
+            } else {
+                console.warn('clearTestDataBtn not found');
+            }
+            
+            if (testModeCheckbox) {
+                testModeCheckbox.addEventListener('change', toggleClearButton);
+            } else {
+                console.warn('testModeCheckbox not found');
             }
             
             if (telegramChat) {
@@ -1746,7 +2660,9 @@
             setupEventListeners();
             loadStatus();
             loadApplications();
+            loadFailedApplications();
             startTelegramAutoRefresh(); // Start auto-refresh instead of single load
+            startGlobalAutoRefresh(); // Start global dashboard auto-refresh
         });
         
         // Fallback - if DOM is already loaded
@@ -1758,7 +2674,9 @@
             setupEventListeners();
             loadStatus();
             loadApplications();
+            loadFailedApplications();
             startTelegramAutoRefresh(); // Start auto-refresh instead of single load
+            startGlobalAutoRefresh(); // Start global dashboard auto-refresh
         }
         
         // Load logs
