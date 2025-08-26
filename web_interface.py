@@ -7,12 +7,33 @@ import threading
 import time
 from datetime import datetime
 import logging
-from logging.handlers import RotatingFileHandler
+try:
+    from logging.handlers import RotatingFileHandler, TimedRotatingFileHandler, QueueHandler, QueueListener
+    QUEUE_LOGGING_AVAILABLE = True
+except ImportError:
+    from logging.handlers import RotatingFileHandler, TimedRotatingFileHandler
+    QUEUE_LOGGING_AVAILABLE = False
 import subprocess
 import sys
+import queue
+import webbrowser
+import urllib.request
+import socket
 
-# Import your existing ImmoMate class
-from immo_mate import ImmoScoutWebManipulator
+# Import configuration manager
+
+# Import debug logger
+try:
+    from debug_fix_fields import debug_logger
+except ImportError:
+    class MockDebugLogger:
+        def log(self, message, level='INFO'): pass
+        def log_database_state(self, obid): pass
+    debug_logger = MockDebugLogger()
+from config_manager import config_manager, get_config, get_setting, set_setting
+
+# Import your existing ImmoMate class - made conditional to avoid startup issues
+# from immo_mate import ImmoScoutWebManipulator
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'immomate_secret_key_2025'
@@ -30,38 +51,97 @@ statistics = {
     'scan_duration': 0,
     'total_scans': 0,
     'total_applications': 0,
-    'uptime_start': datetime.now()
+    'uptime_start': datetime.now().isoformat()
 }
 
 class WebLogger:
     """Custom logger that sends logs to both file and web interface"""
     
     def __init__(self):
+        if QUEUE_LOGGING_AVAILABLE:
+            self.log_queue = queue.Queue()
+        else:
+            self.log_queue = None
         self.setup_logging()
+        self.start_queue_listener()
     
     def setup_logging(self):
         # Create logs directory if it doesn't exist
         if not os.path.exists('logs'):
             os.makedirs('logs')
         
-        # Setup file logging with UTF-8 encoding
-        self.file_handler = RotatingFileHandler(
-            'logs/immomate.log', 
-            maxBytes=1024*1024, 
-            backupCount=5,
-            encoding='utf-8'
-        )
-        self.file_handler.setFormatter(logging.Formatter(
-            '%(asctime)s - %(levelname)s - %(message)s'
-        ))
+        # Use a queue-based handler to avoid file locking issues if available
+        if QUEUE_LOGGING_AVAILABLE:
+            try:
+                # Create a file handler for the queue listener
+                file_handler = logging.FileHandler(
+                    'logs/immomate.log',
+                    encoding='utf-8'
+                )
+                file_handler.setFormatter(logging.Formatter(
+                    '%(asctime)s - %(levelname)s - %(message)s'
+                ))
+                
+                # Create queue listener with the file handler
+                self.queue_listener = QueueListener(self.log_queue, file_handler)
+                
+                # Setup logger with queue handler
+                self.logger = logging.getLogger('ImmoMate')
+                self.logger.setLevel(logging.INFO)
+                
+                # Clear any existing handlers to avoid conflicts
+                self.logger.handlers.clear()
+                
+                # Add queue handler to logger
+                queue_handler = QueueHandler(self.log_queue)
+                self.logger.addHandler(queue_handler)
+                
+                # Disable console output to avoid emoji encoding issues
+                self.logger.propagate = False
+                
+                self.file_logging_enabled = True
+                return
+                
+            except Exception as e:
+                # Fall back to simple file logging
+                pass
         
-        # Setup logger
-        self.logger = logging.getLogger('ImmoMate')
-        self.logger.setLevel(logging.INFO)
-        self.logger.addHandler(self.file_handler)
-        
-        # Disable console output to avoid emoji encoding issues
-        self.logger.propagate = False
+        # Fallback: use simple file logging
+        try:
+            self.logger = logging.getLogger('ImmoMate')
+            self.logger.setLevel(logging.INFO)
+            self.logger.handlers.clear()
+            
+            # Use simple FileHandler
+            file_handler = logging.FileHandler(
+                'logs/immomate.log',
+                encoding='utf-8'
+            )
+            file_handler.setFormatter(logging.Formatter(
+                '%(asctime)s - %(levelname)s - %(message)s'
+            ))
+            self.logger.addHandler(file_handler)
+            self.logger.propagate = False
+            
+            self.file_logging_enabled = True
+            self.queue_listener = None
+            
+        except Exception as e:
+            # Ultimate fallback: disable file logging
+            self.logger = logging.getLogger('ImmoMate_NoFile')
+            self.logger.setLevel(logging.INFO)
+            self.logger.handlers.clear()
+            self.logger.propagate = False
+            self.file_logging_enabled = False
+            self.queue_listener = None
+    
+    def start_queue_listener(self):
+        """Start the queue listener in a separate thread"""
+        if hasattr(self, 'queue_listener') and self.queue_listener:
+            try:
+                self.queue_listener.start()
+            except Exception:
+                self.file_logging_enabled = False
     
     def log(self, level, message):
         # Add to system logs for web interface
@@ -76,16 +156,40 @@ class WebLogger:
         if len(system_logs) > 1000:
             system_logs.pop(0)
         
-        # Log to file
-        if level == 'INFO':
-            self.logger.info(message)
-        elif level == 'ERROR':
-            self.logger.error(message)
-        elif level == 'WARNING':
-            self.logger.warning(message)
+        # Safe file logging with queue-based approach
+        if self.file_logging_enabled and self.logger:
+            try:
+                if level == 'INFO':
+                    self.logger.info(message)
+                elif level == 'ERROR':
+                    self.logger.error(message)
+                elif level == 'WARNING':
+                    self.logger.warning(message)
+            except Exception:
+                # If queue-based logging fails, try direct file write
+                self.safe_direct_log(level, message)
         
-        # Emit to web interface
-        socketio.emit('new_log', log_entry)
+        # Emit to web interface (this should always work)
+        try:
+            socketio.emit('new_log', log_entry)
+        except Exception as e:
+            # If socket emission fails, just continue
+            pass
+    
+    def safe_direct_log(self, level, message):
+        """Direct file logging as fallback when normal logging fails due to file locks"""
+        try:
+            timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+            log_line = f"{timestamp} - {level} - {message}\n"
+            
+            # Try to append directly to a backup log file
+            backup_log_path = 'logs/immomate_backup.log'
+            with open(backup_log_path, 'a', encoding='utf-8') as f:
+                f.write(log_line)
+                f.flush()
+        except Exception:
+            # If even direct logging fails, give up silently
+            pass
     
     def info(self, message):
         self.log('INFO', message)
@@ -95,6 +199,14 @@ class WebLogger:
     
     def warning(self, message):
         self.log('WARNING', message)
+    
+    def close(self):
+        """Properly close the queue listener"""
+        try:
+            if hasattr(self, 'queue_listener') and self.queue_listener:
+                self.queue_listener.stop()
+        except Exception:
+            pass
 
 # Initialize web logger
 web_logger = WebLogger()
@@ -193,19 +305,22 @@ def monitoring_worker():
     while is_monitoring:
         try:
             start_time = time.time()
-            web_logger.info("Starting monitoring cycle...")
+            web_logger.info("🔄 Starting monitoring cycle...")
             
             # Initialize manipulator if needed
             if not immo_manipulator:
-                web_logger.info("Initializing ImmoScout manipulator...")
-                immo_manipulator = ImmoScoutWebManipulator(remote_debugging_port=9222)
+                web_logger.info("🚀 Initializing ImmoScout manipulator...")
+                # Import here to avoid startup issues
+                from immo_mate import ImmoScoutWebManipulator
+                immo_manipulator = ImmoScoutWebManipulator(remote_debugging_port=9222, web_logger=web_logger)
             
             # Store initial application count
             db_before = load_applications_db()
             apps_before = len(db_before.get('applied_listings', {}))
             
-            # Perform monitoring cycle
-            web_logger.info("Checking for new listings...")
+            # Perform monitoring cycle with detailed logging
+            web_logger.info("📍 Navigating to ImmoScout24 dashboard...")
+            web_logger.info("🔍 Looking for saved searches...")
             immo_manipulator.find_savedsearch_buttons()
             
             # Check for new applications
@@ -222,9 +337,12 @@ def monitoring_worker():
             
             if new_applications > 0:
                 statistics['last_application'] = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-                web_logger.info(f"Found {new_applications} new applications in this cycle")
+                web_logger.info(f"✅ Found {new_applications} new applications in this cycle")
+            else:
+                web_logger.info("ℹ️ No new applications found in this cycle")
             
-            web_logger.info(f"Monitoring cycle completed in {statistics['scan_duration']} seconds")
+            web_logger.info(f"✅ Monitoring cycle completed in {statistics['scan_duration']} seconds")
+            web_logger.info(f"📊 Total applications: {apps_after}")
             
             # Emit statistics update
             socketio.emit('statistics_update', statistics)
@@ -237,8 +355,8 @@ def monitoring_worker():
             })
             
             # Wait for next cycle
-            db = load_applications_db()
-            interval = db.get('settings', {}).get('check_interval_minutes', 2) * 60
+            interval = get_setting('check_interval_minutes', 2) * 60
+            web_logger.info(f"⏳ Waiting {interval//60} minutes until next scan...")
             time.sleep(interval)
             
         except Exception as e:
@@ -259,11 +377,12 @@ def index():
 def get_status():
     """Get current system status"""
     db = load_applications_db()
+    config = get_config()
     return jsonify({
         'is_monitoring': is_monitoring,
-        'settings': db.get('settings', {}),
+        'settings': config.get('settings', {}),
         'statistics': statistics,
-        'telegram_enabled': db.get('settings', {}).get('telegram', {}).get('enabled', False)
+        'telegram_enabled': get_setting('telegram.enabled', False)
     })
 
 @app.route('/api/logs')
@@ -846,6 +965,11 @@ def get_failed_applications():
                 'reason': app_data.get('failure_reason', 'Unknown'),
                 'error_message': app_data.get('error_message', ''),
                 'immoscout_url': f'https://www.immobilienscout24.de/expose/{obid}',
+                'retry_requested': app_data.get('retry_requested', False),
+                'retry_status': app_data.get('retry_status', None),
+                'retry_request_date': app_data.get('retry_request_date', None),
+                'last_retry_attempt': app_data.get('last_retry_attempt', None),
+                'can_retry': not app_data.get('retry_requested', False) or app_data.get('retry_status') in ['failed', 'error'],
                 'listing_details': {
                     'title': listing_details.get('title', 'N/A'),
                     'price': listing_details.get('price', 'N/A'),
@@ -1811,6 +1935,517 @@ def remove_failed_application(obid):
         web_logger.error(f"Error removing failed application: {e}")
         return jsonify({'success': False, 'error': str(e)})
 
+def is_valid_field_name(field_name):
+    """Check if a field name looks like a valid HTML form field name (not option values)"""
+    if not field_name or not isinstance(field_name, str):
+        return False
+    
+    # Field names should not contain spaces or common German option values
+    invalid_patterns = [
+        ' ', '\t', '\n',  # Whitespace
+        'person', 'personen',  # Common option values
+        'ja', 'nein',  # Yes/No options
+        'herr', 'frau',  # Salutation options
+        'jahr', 'jahre',  # Duration options
+        '€', 'euro',  # Currency symbols
+        'monat', 'monate',  # Time units
+    ]
+    
+    field_name_lower = field_name.lower()
+    
+    # Check if field name contains invalid patterns
+    for pattern in invalid_patterns:
+        if pattern in field_name_lower:
+            return False
+    
+    # Field names should be primarily alphanumeric with possible underscores, dashes, or camelCase
+    # They should not be just numbers
+    if field_name.isdigit():
+        return False
+    
+    # Should contain at least one letter
+    if not any(c.isalpha() for c in field_name):
+        return False
+    
+    # Should not be too long (option values tend to be longer descriptive text)
+    if len(field_name) > 50:
+        return False
+        
+    return True
+
+@app.route('/api/failed-applications/<obid>/missing-fields')
+def get_missing_fields_for_failed_application(obid):
+    """Get missing field information for a failed application"""
+    try:
+        debug_logger.log(f"=== MISSING FIELDS REQUEST ===")
+        debug_logger.log(f"Requesting missing fields for application {obid}")
+        debug_logger.log_database_state(obid)
+        # Load failed applications database
+        if os.path.exists('failed_applications_db.json'):
+            with open('failed_applications_db.json', 'r', encoding='utf-8') as f:
+                failed_db = json.load(f)
+        else:
+            return jsonify({'success': False, 'error': 'No failed applications database found'})
+        
+        # Get the failed application
+        failed_app = failed_db.get('applications', {}).get(obid)
+        if not failed_app:
+            return jsonify({'success': False, 'error': 'Failed application not found'})
+        
+        # Check if this is a missing fields error
+        failure_reason = failed_app.get('failure_reason', '')
+        error_message = failed_app.get('error_message', '')
+        
+        if 'Unfilled' not in failure_reason or 'configured field' not in failure_reason:
+            return jsonify({'success': False, 'error': 'This application did not fail due to unfilled fields'})
+        
+        # Parse the error message to extract field information
+        missing_fields = []
+        
+        # Load applications database to get current field configurations
+        applications_db = load_applications_db()
+        general_fields = applications_db.get("general_form_fields", {}).get("common_fields", {})
+        
+        # Try to import ImmoMate to analyze the form fields (only if available)
+        try:
+            if immo_manipulator and hasattr(immo_manipulator, 'get_saved_form_analysis'):
+                # Get the current form analysis for this listing
+                discovered_fields = immo_manipulator.get_saved_form_analysis(obid)
+                if not discovered_fields:
+                    # If no cached analysis, try to get fresh analysis by navigating to the form
+                    web_logger.info(f"No cached form analysis for {obid}, attempting fresh analysis...")
+                    discovered_fields = immo_manipulator.get_fresh_form_analysis(obid)
+                
+                if discovered_fields:
+                    unfilled_fields = immo_manipulator.check_unfilled_configured_fields(discovered_fields)
+                    
+                    # Create a mapping of field names to their actual form data
+                    field_mapping = {}
+                    for dropdown in discovered_fields.get('dropdowns', []):
+                        field_name = dropdown.get('name') or dropdown.get('id')
+                        if field_name and is_valid_field_name(field_name):
+                            # Get German label using ImmoMate's method
+                            german_label = immo_manipulator.extract_german_field_label(dropdown, field_name)
+                            
+                            field_mapping[field_name] = {
+                                'german_label': german_label,
+                                'current_options': [opt.get('text', opt.get('value', '')) for opt in dropdown.get('options', []) if opt.get('text') and opt.get('text').strip()],
+                                'selected_value': next((opt.get('text', opt.get('value', '')) for opt in dropdown.get('options', []) if opt.get('selected')), None)
+                            }
+                    
+                    for field in unfilled_fields:
+                        field_name = field['name']
+                        
+                        # Validate field name before using it
+                        if not is_valid_field_name(field_name):
+                            web_logger.warning(f"Invalid field name detected: '{field_name}' for {obid}, skipping form analysis")
+                            continue
+                            
+                        mapped_data = field_mapping.get(field_name, {})
+                        
+                        missing_fields.append({
+                            'name': field_name,
+                            'label': mapped_data.get('german_label', field.get('label', field_name)),
+                            'type': field.get('type', 'select'),
+                            'options': mapped_data.get('current_options', field.get('options', [])),
+                            'current_selection': mapped_data.get('selected_value', ''),
+                            'required': field.get('required', False),
+                            'reason': field.get('reason', 'Field needs to be selected'),
+                            'configured_value': general_fields.get(field_name, {}).get('value', ''),
+                            'german_context': {
+                                'original_label': mapped_data.get('german_label'),
+                                'available_options': mapped_data.get('current_options', []),
+                                'current_state': 'Not selected' if not mapped_data.get('selected_value') else mapped_data.get('selected_value')
+                            }
+                        })
+            else:
+                web_logger.info(f"ImmoMate manipulator not available for detailed form analysis of {obid}")
+        except Exception as e:
+            web_logger.warning(f"Could not analyze form fields for {obid}: {e}")
+        
+        # Fallback: parse error message for field names
+        if not missing_fields:
+            # Extract field names from error message like "numberOfPersons (select), hasPets (select)"
+            import re
+            # Improved regex to match only field names followed by type in parentheses, avoiding "field(s)"
+            field_pattern = r'\b([a-zA-Z][a-zA-Z0-9_]*)\s*\(([a-zA-Z]+)\)'
+            matches = re.findall(field_pattern, failure_reason)
+            # Filter out common false matches
+            matches = [(name, type_) for name, type_ in matches if name not in ['field', 'configured']]
+            
+            # German field name mappings for common fields (matching the critical_fields mapping)
+            german_field_names = {
+                'numberOfPersons': 'Haushaltsgröße (Anzahl Personen)',
+                'hasPets': 'Haustiere',
+                'smokingAllowed': 'Rauchen erlaubt',
+                'income': 'Einkommen',
+                'profession': 'Beruf',
+                'moveInDate': 'Einzugsdatum',
+                'rentDuration': 'Mietdauer',
+                'personalMessage': 'Persönliche Nachricht',
+                'firstName': 'Vorname',
+                'lastName': 'Nachname',
+                'email': 'E-Mail',
+                'phone': 'Telefon',
+                'street': 'Straße',
+                'zipCode': 'PLZ',
+                'city': 'Stadt',
+                'salutation': 'Anrede'
+            }
+            
+            # Common German options for different field types
+            german_options = {
+                'numberOfPersons': ['1 Person', '2 Personen', '3 Personen', '4 Personen', '5+ Personen'],
+                'hasPets': ['Ja', 'Nein'],
+                'smokingAllowed': ['Ja', 'Nein'],
+                'salutation': ['Herr', 'Frau'],
+                'rentDuration': ['Unbefristet', '1 Jahr', '2 Jahre', '3 Jahre']
+            }
+            
+            for field_name, field_type in matches:
+                # Validate field name from regex match
+                if not is_valid_field_name(field_name):
+                    web_logger.warning(f"Invalid field name from error parsing: '{field_name}' for {obid}, skipping")
+                    continue
+                    
+                # Get configured options from applications database if available
+                field_config = general_fields.get(field_name, {})
+                options = []
+                
+                if field_type == 'select':
+                    # First try to get options from field config
+                    if 'options' in field_config:
+                        options = field_config['options']
+                    # Then try German defaults
+                    elif field_name in german_options:
+                        options = german_options[field_name]
+                    # Finally generic defaults
+                    else:
+                        if 'person' in field_name.lower() or 'anzahl' in field_name.lower():
+                            options = ['1 Person', '2 Personen', '3 Personen', '4 Personen', '5+ Personen']
+                        elif 'pet' in field_name.lower() or 'haustier' in field_name.lower():
+                            options = ['Ja', 'Nein']
+                        elif 'smoke' in field_name.lower() or 'rauch' in field_name.lower():
+                            options = ['Ja', 'Nein']
+                        else:
+                            options = ['Ja', 'Nein']  # Generic options
+                
+                # Get German label
+                german_label = german_field_names.get(field_name, field_config.get('label', field_name))
+                
+                missing_fields.append({
+                    'name': field_name,
+                    'label': german_label,
+                    'type': field_type,
+                    'options': options,
+                    'current_selection': '',
+                    'reason': f'Field is configured but no valid option is selected',
+                    'required': True,
+                    'configured_value': field_config.get('value', ''),
+                    'german_context': {
+                        'original_label': german_label,
+                        'available_options': options,
+                        'current_state': 'Not selected / Nicht ausgewählt'
+                    }
+                })
+        
+        return jsonify({
+            'success': True,
+            'missing_fields': missing_fields,
+            'configured_fields': general_fields,
+            'error_details': {
+                'reason': failure_reason,
+                'message': error_message
+            }
+        })
+        
+    except Exception as e:
+        web_logger.error(f"Error getting missing fields for {obid}: {e}")
+        return jsonify({'success': False, 'error': str(e)})
+
+@app.route('/api/failed-applications/<obid>/update-fields', methods=['POST'])
+def update_fields_for_failed_application(obid):
+    """Update field values for a failed application"""
+    try:
+        debug_logger.log(f"=== UPDATE FIELDS REQUEST ===")
+        debug_logger.log(f"Updating fields for application {obid}")
+        
+        data = request.json
+        field_values = data.get('field_values', {})
+        
+        debug_logger.log(f"Field values to update: {field_values}")
+        debug_logger.log_database_state(obid)
+        
+        if not field_values:
+            return jsonify({'success': False, 'error': 'No field values provided'})
+        
+        # Load applications database
+        applications_db = load_applications_db()
+        general_fields = applications_db.get("general_form_fields", {}).get("common_fields", {})
+        
+        # Update the field values
+        updated_fields = {}
+        for field_name, value in field_values.items():
+            if field_name in general_fields:
+                # Update existing field
+                updated_fields[field_name] = {
+                    **general_fields[field_name],
+                    'value': value
+                }
+            else:
+                # Add new field
+                updated_fields[field_name] = {
+                    'value': value,
+                    'type': 'select',  # Assume select for now
+                    'label': field_name
+                }
+        
+        # Update the applications database
+        general_fields.update(updated_fields)
+        applications_db["general_form_fields"]["common_fields"] = general_fields
+        applications_db['last_updated'] = datetime.now().isoformat()
+        
+        # Save updated applications database
+        try:
+            with open('applications_db.json', 'w', encoding='utf-8') as f:
+                json.dump(applications_db, f, indent=2, ensure_ascii=False)
+        except Exception as e:
+            return jsonify({'success': False, 'error': f'Error saving applications database: {e}'})
+        
+        # Store information about which fields were updated for batch retry processing
+        # We'll store this in the pending_field_updates_db.json
+        try:
+            pending_updates = {}
+            if os.path.exists('pending_field_updates_db.json'):
+                with open('pending_field_updates_db.json', 'r', encoding='utf-8') as f:
+                    pending_updates = json.load(f)
+            
+            # Store the field update information
+            pending_updates[obid] = {
+                'updated_fields': list(field_values.keys()),
+                'update_timestamp': datetime.now().isoformat(),
+                'field_values': field_values
+            }
+            
+            with open('pending_field_updates_db.json', 'w', encoding='utf-8') as f:
+                json.dump(pending_updates, f, indent=2, ensure_ascii=False)
+                
+        except Exception as e:
+            web_logger.warning(f"Could not save pending field updates info: {e}")
+        
+        web_logger.info(f"Updated fields for failed application {obid}: {list(field_values.keys())}")
+        debug_logger.log(f"Successfully updated fields for {obid}: {list(field_values.keys())}")
+        debug_logger.log_database_state(obid)
+        debug_logger.log(f"=== UPDATE FIELDS COMPLETE ===")
+        
+        return jsonify({'success': True, 'updated_fields': list(field_values.keys())})
+        
+    except Exception as e:
+        web_logger.error(f"Error updating fields for {obid}: {e}")
+        return jsonify({'success': False, 'error': str(e)})
+
+@app.route('/api/failed-applications/<obid>/retry-status', methods=['GET'])
+def get_retry_status(obid):
+    """Get the retry status of a failed application"""
+    try:
+        # Load failed applications database
+        if os.path.exists('failed_applications_db.json'):
+            with open('failed_applications_db.json', 'r', encoding='utf-8') as f:
+                failed_db = json.load(f)
+        else:
+            return jsonify({'success': False, 'error': 'No failed applications database found'})
+        
+        # Get the failed application
+        failed_app = failed_db.get('applications', {}).get(obid)
+        if not failed_app:
+            return jsonify({'success': False, 'error': 'Failed application not found'})
+        
+        retry_requested = failed_app.get('retry_requested', False)
+        retry_status = failed_app.get('retry_status', None)
+        retry_request_date = failed_app.get('retry_request_date', None)
+        last_retry_attempt = failed_app.get('last_retry_attempt', None)
+        
+        return jsonify({
+            'success': True,
+            'retry_requested': retry_requested,
+            'retry_status': retry_status,
+            'retry_request_date': retry_request_date,
+            'last_retry_attempt': last_retry_attempt,
+            'can_retry': not retry_requested or retry_status in ['failed', 'error']
+        })
+        
+    except Exception as e:
+        web_logger.error(f"Error getting retry status for {obid}: {e}")
+        return jsonify({'success': False, 'error': str(e)})
+
+@app.route('/api/failed-applications/<obid>/retry', methods=['POST'])
+def retry_failed_application(obid):
+    """Flag a failed application for retry in the next monitoring cycle, 
+    and also flag other applications with the same missing fields"""
+    try:
+        debug_logger.log(f"=== RETRY REQUEST ===")
+        debug_logger.log(f"Retry request received for application {obid}")
+        debug_logger.log_database_state(obid)
+        
+        web_logger.info(f"Retry request received for application {obid}")
+        
+        # Load failed applications database
+        if os.path.exists('failed_applications_db.json'):
+            with open('failed_applications_db.json', 'r', encoding='utf-8') as f:
+                failed_db = json.load(f)
+            debug_logger.log("Failed applications database loaded successfully")
+        else:
+            debug_logger.log("ERROR: No failed applications database found", 'ERROR')
+            web_logger.error("No failed applications database found")
+            return jsonify({'success': False, 'error': 'No failed applications database found'})
+        
+        web_logger.info(f"Loaded failed applications database with {len(failed_db.get('applications', {}))} applications")
+        debug_logger.log(f"Database contains {len(failed_db.get('applications', {}))} applications")
+        
+        # Get the failed application
+        failed_app = failed_db.get('applications', {}).get(obid)
+        if not failed_app:
+            debug_logger.log(f"ERROR: Application {obid} not found in failed database", 'ERROR')
+            debug_logger.log(f"Available applications: {list(failed_db.get('applications', {}).keys())}", 'ERROR')
+            web_logger.error(f"Failed application {obid} not found in database. Available applications: {list(failed_db.get('applications', {}).keys())}")
+            return jsonify({'success': False, 'error': 'Failed application not found in retry endpoint'})
+        
+        debug_logger.log(f"Application {obid} found in failed database")
+        web_logger.info(f"Found failed application {obid}, proceeding with retry flagging")
+        
+        # Flag the primary application for retry
+        failed_app['retry_requested'] = True
+        failed_app['retry_request_date'] = datetime.now().isoformat()
+        failed_app['retry_status'] = 'pending'
+        
+        flagged_count = 1
+        batch_reason = "direct retry request"
+        
+        # Check if there are pending field updates for this application
+        updated_fields = []
+        try:
+            if os.path.exists('pending_field_updates_db.json'):
+                with open('pending_field_updates_db.json', 'r', encoding='utf-8') as f:
+                    pending_updates = json.load(f)
+                    
+                if obid in pending_updates:
+                    updated_fields = pending_updates[obid].get('updated_fields', [])
+                    batch_reason = f"field updates for: {', '.join(updated_fields)}"
+                    web_logger.info(f"Found pending field updates for {obid}: {updated_fields}")
+        except Exception as e:
+            web_logger.warning(f"Could not check pending field updates: {e}")
+        
+        # Check for batch retry opportunities
+        if updated_fields:
+            # If fields were updated, look for other applications that failed due to the same missing fields
+            web_logger.info(f"Looking for other applications that failed due to missing fields: {updated_fields}")
+            
+            for other_obid, other_app in failed_db.get('applications', {}).items():
+                if other_obid != obid and not other_app.get('retry_requested'):
+                    other_reason = other_app.get('reason', '')
+                    other_error = other_app.get('error_message', '')
+                    
+                    # Check if this application failed due to any of the fields that were just updated
+                    if 'Unfilled' in other_reason and 'configured field' in other_reason:
+                        # Extract field names from the error message or reason
+                        fields_mentioned_in_error = []
+                        
+                        # Look for field names in the error message
+                        for field_name in updated_fields:
+                            if field_name in other_error or field_name in other_reason:
+                                fields_mentioned_in_error.append(field_name)
+                        
+                        # Also check for common patterns in unfilled field errors
+                        if fields_mentioned_in_error or any(field in other_error.lower() for field in [f.lower() for f in updated_fields]):
+                            # Flag this application for retry as well
+                            other_app['retry_requested'] = True
+                            other_app['retry_request_date'] = datetime.now().isoformat()
+                            other_app['retry_status'] = 'pending'
+                            other_app['batch_retry_trigger'] = obid  # Track which application triggered this
+                            other_app['batch_retry_reason'] = f"Fields updated: {', '.join(updated_fields)}"
+                            flagged_count += 1
+                            
+                            web_logger.info(f"Flagged application {other_obid} for batch retry due to updated fields: {fields_mentioned_in_error}")
+        
+        else:
+            # Fallback to the original logic for applications without explicit field updates
+            reason = failed_app.get('reason', '')
+            if 'Unfilled' in reason and 'configured field' in reason:
+                # Extract field information from the error message for heuristic matching
+                error_message = failed_app.get('error_message', '')
+                
+                web_logger.info(f"Using heuristic matching for applications with similar field issues. Current error: {error_message}")
+                
+                # Look for other applications with similar field issues (original logic)
+                for other_obid, other_app in failed_db.get('applications', {}).items():
+                    if other_obid != obid and not other_app.get('retry_requested'):
+                        other_reason = other_app.get('reason', '')
+                        other_error = other_app.get('error_message', '')
+                        
+                        # Check if this application has similar field issues
+                        if ('Unfilled' in other_reason and 'configured field' in other_reason and
+                            other_error and error_message):
+                            
+                            # Simple heuristic check for similar errors
+                            if error_message.lower() in other_error.lower() or other_error.lower() in error_message.lower():
+                                # Flag this application for retry as well
+                                other_app['retry_requested'] = True
+                                other_app['retry_request_date'] = datetime.now().isoformat()
+                                other_app['retry_status'] = 'pending'
+                                other_app['batch_retry_trigger'] = obid
+                                other_app['batch_retry_reason'] = "Similar field issues (heuristic match)"
+                                flagged_count += 1
+                                
+                                web_logger.info(f"Flagged application {other_obid} for batch retry due to similar field issues (heuristic)")
+        
+        # Clean up the pending updates for this application after processing
+        try:
+            if updated_fields and os.path.exists('pending_field_updates_db.json'):
+                with open('pending_field_updates_db.json', 'r', encoding='utf-8') as f:
+                    pending_updates = json.load(f)
+                
+                if obid in pending_updates:
+                    del pending_updates[obid]
+                    
+                    with open('pending_field_updates_db.json', 'w', encoding='utf-8') as f:
+                        json.dump(pending_updates, f, indent=2, ensure_ascii=False)
+                    
+                    web_logger.info(f"Cleaned up pending field updates for {obid}")
+        except Exception as e:
+            web_logger.warning(f"Could not clean up pending field updates: {e}")
+        
+        # Update the database
+        failed_db['last_updated'] = datetime.now().isoformat()
+        
+        with open('failed_applications_db.json', 'w', encoding='utf-8') as f:
+            json.dump(failed_db, f, indent=2, ensure_ascii=False)
+        
+        message = f"Application {obid} flagged for retry in next monitoring cycle"
+        if flagged_count > 1:
+            if updated_fields:
+                message += f" (also flagged {flagged_count - 1} other applications that failed due to the same updated fields: {', '.join(updated_fields)})"
+            else:
+                message += f" (also flagged {flagged_count - 1} other applications with similar field issues)"
+        
+        web_logger.info(f"{message} [Batch reason: {batch_reason}]")
+        debug_logger.log(f"Retry flagging completed successfully")
+        debug_logger.log(f"Final message: {message}")
+        debug_logger.log(f"Flagged count: {flagged_count}")
+        debug_logger.log_database_state(obid)
+        debug_logger.log(f"=== RETRY COMPLETE ===")
+        
+        return jsonify({
+            'success': True, 
+            'message': message,
+            'status': 'flagged_for_retry',
+            'flagged_count': flagged_count
+        })
+        
+    except Exception as e:
+        debug_logger.log(f"ERROR in retry endpoint: {e}", 'ERROR')
+        web_logger.error(f"Error flagging application {obid} for retry: {e}")
+        return jsonify({'success': False, 'error': str(e)})
+
 @app.route('/api/test-telegram-notification', methods=['POST'])
 def test_telegram_notification():
     """Test sending detailed Telegram notification for an application"""
@@ -1854,19 +2489,60 @@ def test_telegram_notification():
 @app.route('/api/configuration')
 def get_configuration():
     """Get current configuration"""
-    db = load_applications_db()
-    return jsonify(db)
+    try:
+        config = get_config()
+        # Also include applications database structure for compatibility
+        applications_db = load_applications_db()
+        
+        # Combine configuration with applications data structure
+        response = {
+            "settings": config.get("settings", {}),
+            "general_form_fields": applications_db.get("general_form_fields", {}),
+            "applied_listings": {},  # Don't send all applied listings in config
+            "saved_listings": {},    # Don't send all saved listings in config
+        }
+        
+        return jsonify(response)
+    except Exception as e:
+        web_logger.error(f"Error getting configuration: {e}")
+        return jsonify({"settings": {}, "general_form_fields": {}})
 
 @app.route('/api/configuration', methods=['POST'])
 def save_configuration():
     """Save configuration"""
     try:
         new_config = request.json
-        if save_applications_db(new_config):
-            web_logger.info("Configuration updated via web interface")
-            return jsonify({'success': True})
-        else:
-            return jsonify({'success': False, 'error': 'Failed to save configuration'})
+        
+        # Extract settings from the request
+        if "settings" in new_config:
+            current_config = get_config()
+            current_config["settings"] = new_config["settings"]
+            
+            # Save configuration using config manager
+            if config_manager.save_config(current_config):
+                web_logger.info("Settings updated via web interface")
+                
+                # Sync application text to applications_db.json if it was updated
+                if "application_text" in new_config["settings"]:
+                    applications_db_path = os.path.join(os.getcwd(), "applications_db.json")
+                    if config_manager.sync_application_text_to_db(applications_db_path):
+                        web_logger.info("Application text synced to applications_db.json")
+                    else:
+                        web_logger.warning("Failed to sync application text to applications_db.json")
+            else:
+                web_logger.error("Failed to save settings configuration")
+        
+        # Handle general_form_fields - these still go to applications_db.json
+        if "general_form_fields" in new_config:
+            applications_db = load_applications_db()
+            applications_db["general_form_fields"] = new_config["general_form_fields"]
+            
+            if not save_applications_db(applications_db):
+                web_logger.error("Failed to save applications database")
+                return jsonify({'success': False, 'error': 'Failed to save applications database'})
+        
+        return jsonify({'success': True})
+        
     except Exception as e:
         web_logger.error(f"Error saving configuration: {e}")
         return jsonify({'success': False, 'error': str(e)})
@@ -1908,6 +2584,7 @@ def test_telegram():
             return jsonify({'success': False, 'error': 'Telegram not enabled'})
         
         # Create temporary manipulator to test Telegram
+        from immo_mate import ImmoScoutWebManipulator
         temp_manipulator = ImmoScoutWebManipulator(remote_debugging_port=9222)
         temp_manipulator.applications_db = db
         
@@ -2168,7 +2845,7 @@ def clear_test_data():
         db = load_applications_db()
         
         # Check if test mode is enabled
-        test_mode = db.get('settings', {}).get('test_mode', True)
+        test_mode = get_setting('test_mode', True)
         if not test_mode:
             return jsonify({'success': False, 'error': 'Clear function is only available in test mode'})
         
@@ -2176,12 +2853,29 @@ def clear_test_data():
         applied_count = len(db.get('applied_listings', {}))
         saved_count = len(db.get('saved_listings', {}))
         pending_updates_cleared = 0  # Initialize for pending field updates count
+        failed_applications_cleared = 0  # Initialize for failed applications count
         
         # Clear applied listings
         db['applied_listings'] = {}
         
         # Clear saved listings (this allows re-processing the same listings)
         db['saved_listings'] = {}
+        
+        # Clear failed applications database
+        try:
+            if os.path.exists('failed_applications_db.json'):
+                with open('failed_applications_db.json', 'r', encoding='utf-8') as f:
+                    failed_db = json.load(f)
+                failed_applications_cleared = len(failed_db.get('applications', {}))
+                
+                # Clear the failed applications
+                failed_db = {'applications': {}, 'last_updated': datetime.now().isoformat()}
+                with open('failed_applications_db.json', 'w', encoding='utf-8') as f:
+                    json.dump(failed_db, f, indent=2, ensure_ascii=False)
+                web_logger.info(f"Cleared {failed_applications_cleared} failed applications from database")
+        except Exception as e:
+            web_logger.warning(f"Error clearing failed applications database: {e}")
+            # Don't fail the entire clear operation if this fails
         
         # Clear pending field updates database (for user feedback system testing)
         pending_db_path = r'c:\Users\Schuerlars\Documents\pyScripts\ImmoMate\pending_field_updates_db.json'
@@ -2218,7 +2912,7 @@ def clear_test_data():
             statistics['total_applications'] = 0
             statistics['last_application'] = None
             
-            web_logger.info(f"Test data cleared: {applied_count} applied listings, {saved_count} saved listings, and {pending_updates_cleared} pending field updates removed")
+            web_logger.info(f"Test data cleared: {applied_count} applied listings, {saved_count} saved listings, {failed_applications_cleared} failed applications, and {pending_updates_cleared} pending field updates removed")
             
             # Emit data refresh signal
             socketio.emit('data_refresh', {
@@ -2226,6 +2920,7 @@ def clear_test_data():
                 'data_cleared': True,
                 'cleared_applied': applied_count,
                 'cleared_saved': saved_count,
+                'cleared_failed': failed_applications_cleared,
                 'cleared_pending_updates': pending_updates_cleared
             })
             
@@ -2233,8 +2928,9 @@ def clear_test_data():
                 'success': True,
                 'cleared_applied': applied_count,
                 'cleared_saved': saved_count,
+                'cleared_failed': failed_applications_cleared,
                 'cleared_pending_updates': pending_updates_cleared,
-                'message': f'Cleared {applied_count} applied listings, {saved_count} saved listings, and {pending_updates_cleared} pending field updates'
+                'message': f'Cleared {applied_count} applied listings, {saved_count} saved listings, {failed_applications_cleared} failed applications, and {pending_updates_cleared} pending field updates'
             })
         else:
             return jsonify({'success': False, 'error': 'Failed to save cleared database'})
@@ -2253,6 +2949,82 @@ def handle_connect():
 def handle_disconnect():
     """Handle WebSocket disconnection"""
     web_logger.info("Web interface client disconnected")
+
+def is_port_available(host, port):
+    """Check if a port is available"""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            s.settimeout(1)
+            result = s.connect_ex((host, port))
+            return result != 0
+    except Exception:
+        return True
+
+def is_web_interface_accessible(host, port):
+    """Check if the web interface is already accessible"""
+    try:
+        url = f"http://{host}:{port}/api/status"
+        with urllib.request.urlopen(url, timeout=2) as response:
+            return response.status == 200
+    except Exception:
+        return False
+
+def has_active_browser_session():
+    """Check if there's already an active browser session accessing the interface"""
+    try:
+        # Check if there are any recent socket connections or HTTP requests
+        # This is a simple heuristic - in a production environment you might want more sophisticated detection
+        
+        # For now, let's check if there are any active WebSocket connections
+        # Flask-SocketIO doesn't expose this easily, so we'll use a simple approach:
+        # Check if the web interface has been accessed recently by looking at the last activity
+        
+        # Check if there are any running Chrome processes that might be accessing the interface
+        try:
+            result = subprocess.run(['tasklist', '/FI', 'IMAGENAME eq chrome.exe'], 
+                                  capture_output=True, text=True, shell=True)
+            if 'chrome.exe' in result.stdout:
+                # Chrome is running, but we can't easily tell if it's accessing our interface
+                # For safety, we'll still open a new tab/window
+                return False
+        except:
+            pass
+            
+        return False  # Default to opening browser to ensure user access
+        
+    except Exception:
+        return False
+
+def open_browser_if_needed(host, port):
+    """Open browser if no active session is detected"""
+    try:
+        url = f"http://{host}:{port}"
+        
+        # Wait a moment for the server to start
+        time.sleep(2)
+        
+        # Check if there's already an active browser session
+        if has_active_browser_session():
+            print("Active browser session detected - skipping browser open")
+            return
+        
+        # Check if the web interface is accessible
+        if not is_web_interface_accessible(host, port):
+            print("Web interface not yet accessible - waiting...")
+            # Wait up to 10 seconds for the server to start
+            for i in range(10):
+                time.sleep(1)
+                if is_web_interface_accessible(host, port):
+                    break
+            else:
+                print("Warning: Web interface still not accessible after 10 seconds")
+                return
+        
+        print(f"Opening browser at {url}")
+        webbrowser.open(url)
+        
+    except Exception as e:
+        print(f"Error opening browser: {e}")
 
 def run_web_interface(host='localhost', port=5000, debug=False):
     """Run the web interface"""
@@ -2322,6 +3094,11 @@ def run_web_interface(host='localhost', port=5000, debug=False):
     except Exception as e:
         web_logger.error(f"Error during startup auto-clear: {e}")
     
+    # Start browser opening in a separate thread
+    browser_thread = threading.Thread(target=open_browser_if_needed, args=(host, port))
+    browser_thread.daemon = True
+    browser_thread.start()
+    
     socketio.run(app, host=host, port=port, debug=debug, allow_unsafe_werkzeug=True)
 
 if __name__ == '__main__':
@@ -2340,4 +3117,14 @@ if __name__ == '__main__':
     print("Access the interface at: http://localhost:5000")
     print("Press Ctrl+C to stop")
     
-    run_web_interface(debug=True)
+    try:
+        run_web_interface(debug=True)
+    except KeyboardInterrupt:
+        print("\nShutting down gracefully...")
+    finally:
+        # Cleanup logging
+        if 'web_logger' in globals() and web_logger:
+            try:
+                web_logger.close()
+            except:
+                pass

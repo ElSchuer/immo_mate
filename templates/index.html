@@ -330,6 +330,211 @@
             white-space: nowrap;
         }
 
+        /* Expandable rows for failed applications */
+        .expand-btn {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            cursor: pointer;
+            padding: 2px 4px;
+            margin-right: 8px;
+            transition: transform 0.2s ease;
+        }
+
+        .expand-btn:hover {
+            background-color: rgba(255, 107, 53, 0.1);
+        }
+
+        .expand-btn.expanded {
+            transform: rotate(90deg);
+        }
+
+        .expandable-row {
+            background-color: rgba(231, 76, 60, 0.02) !important;
+        }
+
+        .failed-details-content {
+            padding: 15px;
+            background: white;
+            margin: 10px;
+            border-radius: 8px;
+            border-left: 4px solid var(--error-color);
+        }
+
+        .failed-details-content h4 {
+            color: var(--error-color);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .missing-fields-info {
+            color: var(--text-primary);
+        }
+
+        .missing-fields-info pre {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        /* Edit Fields Dialog */
+        .dialog-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .dialog {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .dialog-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .dialog-header h3 {
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .close-dialog {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .close-dialog:hover {
+            color: var(--error-color);
+        }
+
+        .field-group {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .field-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .field-group label small {
+            font-weight: normal;
+            color: var(--text-secondary);
+            font-size: 0.85em;
+            margin-left: 8px;
+        }
+
+        .current-state {
+            background: #e3f2fd;
+            padding: 8px;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            border-left: 3px solid var(--accent-color);
+        }
+
+        .current-value {
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        .field-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 14px;
+            background: white;
+        }
+
+        .field-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .field-description {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .field-description .fas {
+            color: var(--accent-color);
+            margin-right: 4px;
+        }
+
+        .field-description strong {
+            color: var(--text-primary);
+        }
+
+        .dialog-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-secondary);
+        }
+
+        .error {
+            color: var(--error-color);
+            background: rgba(231, 76, 60, 0.1);
+            padding: 10px;
+            border-radius: 4px;
+            border-left: 4px solid var(--error-color);
+        }
+
+        .info {
+            color: var(--accent-color);
+            background: rgba(0, 168, 204, 0.1);
+            padding: 10px;
+            border-radius: 4px;
+            border-left: 4px solid var(--accent-color);
+        }
+
         /* Auto-refresh status styling */
         .auto-refresh-status {
             display: flex;
@@ -1148,15 +1353,39 @@
                         <label>
                             <input type="checkbox" id="telegramEnabled" class="form-check"> Enable Telegram Notifications
                         </label>
+                        <small>Enable or disable all Telegram notifications</small>
                     </div>
                     <div class="form-group">
                         <label for="botToken">Bot Token</label>
                         <input type="text" id="botToken" class="form-control" placeholder="123456789:ABCdefGHIjklMNOpqrsTUVwxyz">
+                        <small>Get this from @BotFather on Telegram</small>
                     </div>
                     <div class="form-group">
                         <label for="chatId">Chat ID</label>
                         <input type="text" id="chatId" class="form-control" placeholder="Your chat ID">
+                        <small>Your personal chat ID for receiving notifications</small>
                     </div>
+                    
+                    <h4><i class="fas fa-bell"></i> Notification Preferences</h4>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="notifyMissingFields" class="form-check"> Notify Missing Fields
+                        </label>
+                        <small>Get notified when application forms have missing required fields</small>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="notifyNewApplications" class="form-check"> Notify New Applications
+                        </label>
+                        <small>Get notified when new applications are submitted successfully</small>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="notifyErrors" class="form-check"> Notify System Errors
+                        </label>
+                        <small>Get notified when system errors occur during processing</small>
+                    </div>
+                    
                     <div class="form-group">
                         <button class="btn btn-secondary" id="autoSetupTelegramBtn">
                             <i class="fas fa-magic"></i> Auto-Configure Telegram
@@ -1210,55 +1439,29 @@
                 </div>
 
                 <div class="config-group">
-                    <h3><i class="fas fa-bell"></i> Notification Settings</h3>
-                    <div class="form-group">
-                        <label>
-                            <input type="checkbox" id="notifyMissingFields" class="form-check"> Notify Missing Fields
-                        </label>
-                        <small>Get alerted when required fields are missing</small>
-                    </div>
-                    <div class="form-group">
-                        <label>
-                            <input type="checkbox" id="notifyApplications" class="form-check"> Notify New Applications
-                        </label>
-                        <small>Get notified when applications are submitted</small>
-                    </div>
-                    <div class="form-group">
-                        <label>
-                            <input type="checkbox" id="notifyErrors" class="form-check"> Notify Errors
-                        </label>
-                        <small>Get alerted about system errors and failures</small>
-                    </div>
-                </div>
-
-                <div class="config-group">
                     <h3><i class="fas fa-clock"></i> System Performance</h3>
                     <div class="form-group">
                         <label for="checkInterval">Check Interval (minutes)</label>
-                        <input type="number" id="checkInterval" class="form-control" min="1" max="60" value="5">
-                        <small>How often to scan for new listings</small>
+                        <input type="number" id="checkInterval" class="form-control" min="1" max="60" value="2">
+                        <small>How often to scan for new listings (1-60 minutes)</small>
                     </div>
                     <div class="form-group">
                         <label>
                             <input type="checkbox" id="fastMode" class="form-check"> Fast Mode
                         </label>
-                        <small>Optimized scanning with minimal output for better performance</small>
-                    </div>
-                </div>
-
-                <div class="config-group">
-                    <h3><i class="fas fa-cog"></i> Application Behavior</h3>
-                    <div class="form-group">
-                        <label>
-                            <input type="checkbox" id="testMode" class="form-check"> Test Mode
-                        </label>
-                        <small>When enabled, applications won't be actually submitted (recommended for testing)</small>
+                        <small>Optimized processing for faster scanning (less detailed logs)</small>
                     </div>
                     <div class="form-group">
                         <label>
-                            <input type="checkbox" id="autoApply" class="form-check"> Auto Apply
+                            <input type="checkbox" id="autoStart" class="form-check"> Auto Start
                         </label>
-                        <small>Automatically apply to new listings that match your criteria</small>
+                        <small>Automatically start monitoring when the system launches</small>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="downloadListings" class="form-check"> Download Listings
+                        </label>
+                        <small>Save HTML copies of listings for archival purposes</small>
                     </div>
                     <div class="form-group" id="clearTestDataGroup" style="display: none;">
                         <button class="btn btn-danger" id="clearTestDataBtn">
@@ -1286,12 +1489,6 @@
                 <div class="config-group">
                     <h3><i class="fas fa-database"></i> Field Management</h3>
                     <div class="form-group">
-                        <label>
-                            <input type="checkbox" id="autoAddFields" class="form-check"> Auto-Add Missing Fields
-                        </label>
-                        <small>Automatically add discovered fields with suggested values</small>
-                    </div>
-                    <div class="form-group">
                         <button class="btn btn-secondary" id="manageFieldsBtn">
                             <i class="fas fa-edit"></i> Manage Field Database
                         </button>
@@ -1315,6 +1512,56 @@
                         <label for="maxRooms">Maximum Rooms</label>
                         <input type="number" id="maxRooms" class="form-control" min="1" max="10" placeholder="e.g. 4">
                         <small>Only apply to listings with at most this many rooms</small>
+                    </div>
+                </div>
+
+                <div class="config-group">
+                    <h3><i class="fas fa-comments"></i> Text Substitution</h3>
+                    <div class="form-group">
+                        <label for="noContact">No Contact Salutation</label>
+                        <input type="text" id="noContact" class="form-control" placeholder="e.g., Sehr geehrte Damen und Herren">
+                        <small>Used when no contact person is available (replaces {salutation})</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="malePrefix">Male Prefix</label>
+                        <input type="text" id="malePrefix" class="form-control" placeholder="e.g., Sehr geehrter Herr">
+                        <small>Used for male contacts (replaces {salutation})</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="femalePrefix">Female Prefix</label>
+                        <input type="text" id="femalePrefix" class="form-control" placeholder="e.g., Sehr geehrte Frau">
+                        <small>Used for female contacts (replaces {salutation})</small>
+                    </div>
+                </div>
+
+                <div class="config-group">
+                    <h3><i class="fas fa-envelope"></i> Application Text</h3>
+                    <div class="form-group">
+                        <label for="applicationMessage">Application Message</label>
+                        <textarea id="applicationMessage" class="form-control" rows="8" placeholder="Enter your application message..."></textarea>
+                        <small>This message will be used in all apartment applications. Use {salutation} for personalized greeting and {street} for the listing address. Use professional language and personalize as needed.</small>
+                    </div>
+                </div>
+
+                <div class="config-group">
+                    <h3><i class="fas fa-cog"></i> Application Behavior</h3>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="testMode" class="form-check"> Test Mode
+                        </label>
+                        <small>When enabled, applications won't be actually submitted (recommended for testing)</small>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="autoApply" class="form-check"> Auto Apply
+                        </label>
+                        <small>Automatically apply to new listings that match your criteria</small>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="autoAddFields" class="form-check"> Auto-Add Missing Fields
+                        </label>
+                        <small>Automatically add discovered fields with suggested values</small>
                     </div>
                 </div>
 
@@ -1819,28 +2066,28 @@
                             }
                         }
                         
-                        // Dropdown Selections
+                        // Dropdown Selections - show ALL dropdowns, including empty ones
                         if (fields.dropdowns && fields.dropdowns.length > 0) {
-                            const filledDropdowns = fields.dropdowns.filter(field => field.selected_value && field.selected_value.trim());
-                            if (filledDropdowns.length > 0) {
+                            html += `
+                                <div class="details-section">
+                                    <h4><i class="fas fa-list"></i> Selections</h4>
+                                    <div class="field-grid">
+                            `;
+                            fields.dropdowns.forEach(field => {
+                                const displayLabel = field.label && field.label.includes('\\n') ? 
+                                    field.name.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase()) : 
+                                    field.label || field.name;
+                                const displayValue = field.selected_value && field.selected_value.trim() ? 
+                                    escapeHtml(field.selected_value) : 
+                                    '<span style="color: #999; font-style: italic;">Not selected</span>';
                                 html += `
-                                    <div class="details-section">
-                                        <h4><i class="fas fa-list"></i> Selections</h4>
-                                        <div class="field-grid">
+                                    <div class="field-item">
+                                        <span class="field-label">${displayLabel}</span>
+                                        <span class="field-value">${displayValue}</span>
+                                    </div>
                                 `;
-                                filledDropdowns.forEach(field => {
-                                    const displayLabel = field.label && field.label.includes('\\n') ? 
-                                        field.name.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase()) : 
-                                        field.label || field.name;
-                                    html += `
-                                        <div class="field-item">
-                                            <span class="field-label">${displayLabel}</span>
-                                            <span class="field-value">${escapeHtml(field.selected_value)}</span>
-                                        </div>
-                                    `;
-                                });
-                                html += '</div></div>';
-                            }
+                            });
+                            html += '</div></div>';
                         }
                         
                         // Checkboxes
@@ -1928,12 +2175,51 @@
                     
                     if (data.failed_applications && data.failed_applications.length > 0) {
                         console.log(`Processing ${data.failed_applications.length} failed applications`);
-                        tableBody.innerHTML = data.failed_applications.map(app => {
+                        tableBody.innerHTML = data.failed_applications.map((app, index) => {
                             const listingDetails = app.listing_details || {};
+                            const hasUnfilledFields = app.reason && app.reason.includes('Unfilled') && app.reason.includes('configured field');
+                            const expandButtonClass = hasUnfilledFields ? '' : 'hidden';
+                            
+                            // Get retry button HTML - call function outside template string
+                            const retryButtonHtml = hasUnfilledFields ? 
+                                `<button onclick="showEditFieldsDialog('${app.obid}')" class="btn btn-success btn-sm" title="Edit missing fields">
+                                    <i class="fas fa-edit"></i> Fix Fields
+                                </button>` :
+                                getRetryButtonHtml(app);
+                            
+                            // Get retry status indicator for the row
+                            let retryStatusIndicator = '';
+                            if (app.retry_requested || app.retry_status) {
+                                const retryStatus = app.retry_status;
+                                switch (retryStatus) {
+                                    case 'pending':
+                                        retryStatusIndicator = `<i class="fas fa-clock text-warning" title="Retry scheduled" style="margin-left: 5px;"></i>`;
+                                        break;
+                                    case 'processing':
+                                        retryStatusIndicator = `<i class="fas fa-spinner fa-spin text-info" title="Currently being retried" style="margin-left: 5px;"></i>`;
+                                        break;
+                                    case 'failed':
+                                    case 'error':
+                                        retryStatusIndicator = `<i class="fas fa-exclamation-triangle text-danger" title="Retry failed" style="margin-left: 5px;"></i>`;
+                                        break;
+                                    default:
+                                        if (app.retry_requested) {
+                                            retryStatusIndicator = `<i class="fas fa-clock text-warning" title="Retry requested" style="margin-left: 5px;"></i>`;
+                                        }
+                                        break;
+                                }
+                            }
                             
                             return `
-                                <tr style="background-color: rgba(231, 76, 60, 0.05);">
-                                    <td>${app.obid}</td>
+                                <tr style="background-color: rgba(231, 76, 60, 0.05);" data-obid="${app.obid}">
+                                    <td>
+                                        ${hasUnfilledFields ? 
+                                            `<button onclick="toggleFailedApplicationDetails('${app.obid}')" class="btn btn-xs expand-btn" id="expand-${app.obid}">
+                                                <i class="fas fa-chevron-right"></i>
+                                            </button>` : ''
+                                        }
+                                        ${app.obid}${retryStatusIndicator}
+                                    </td>
                                     <td class="listing-title" title="${listingDetails.title || 'N/A'}">${listingDetails.title || 'N/A'}</td>
                                     <td>${listingDetails.price || 'N/A'}</td>
                                     <td>${listingDetails.rooms || 'N/A'}</td>
@@ -1947,10 +2233,24 @@
                                         </button>
                                     </td>
                                     <td>
-                                        <button onclick="retryFailedApplication('${app.obid}')" class="btn btn-primary btn-sm">Retry</button>
+                                        ${retryButtonHtml}
                                         <button onclick="removeFailedApplication('${app.obid}')" class="btn btn-secondary btn-sm">Remove</button>
                                     </td>
                                 </tr>
+                                ${hasUnfilledFields ? 
+                                    `<tr id="details-${app.obid}" class="expandable-row" style="display: none; background-color: rgba(231, 76, 60, 0.02);">
+                                        <td colspan="10">
+                                            <div class="failed-details-content">
+                                                <h4><i class="fas fa-exclamation-triangle"></i> Missing Field Details</h4>
+                                                <div class="missing-fields-info">
+                                                    <p><strong>Error Message:</strong></p>
+                                                    <pre class="error-message">${app.error_message || 'No detailed error message available'}</pre>
+                                                    <p><strong>Required Action:</strong> Please provide values for the missing fields using the "Fix Fields" button above.</p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>` : ''
+                                }
                             `;
                         }).join('');
                     } else {
@@ -1965,9 +2265,62 @@
                 });
         }
 
+        function getRetryButtonHtml(app) {
+            const retryRequested = app.retry_requested || false;
+            const retryStatus = app.retry_status;
+            const canRetry = app.can_retry !== false; // default to true if not specified
+            
+            if (!canRetry && retryRequested) {
+                // Show status based on retry_status
+                switch (retryStatus) {
+                    case 'pending':
+                        return `<button class="btn btn-warning btn-sm" disabled title="Retry scheduled for next monitoring cycle">
+                                    <i class="fas fa-clock"></i> Pending
+                                </button>`;
+                    case 'processing':
+                        return `<button class="btn btn-info btn-sm" disabled title="Currently being retried">
+                                    <i class="fas fa-spinner fa-spin"></i> Retrying...
+                                </button>`;
+                    default:
+                        return `<button class="btn btn-warning btn-sm" disabled title="Retry requested">
+                                    <i class="fas fa-clock"></i> Scheduled
+                                </button>`;
+                }
+            } else if (retryStatus === 'failed' || retryStatus === 'error') {
+                return `<button onclick="retryFailedApplication('${app.obid}')" class="btn btn-danger btn-sm" title="Previous retry failed, click to try again">
+                            <i class="fas fa-redo"></i> Retry Again
+                        </button>`;
+            } else {
+                return `<button onclick="retryFailedApplication('${app.obid}')" class="btn btn-primary btn-sm" title="Flag for retry in next monitoring cycle">
+                            <i class="fas fa-redo"></i> Retry
+                        </button>`;
+            }
+        }
+
         function retryFailedApplication(obid) {
-            // TODO: Implement retry functionality
-            alert('Retry functionality will be implemented in the next update');
+            if (confirm('Flag this application for retry in the next monitoring cycle?\n\nNote: If this application failed due to missing fields, other applications with similar issues will also be flagged for retry.')) {
+                fetch(`/api/failed-applications/${obid}/retry`, {
+                    method: 'POST'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        let message = data.message || 'Application flagged for retry!';
+                        if (data.flagged_count && data.flagged_count > 1) {
+                            message += `\n\nTotal applications flagged: ${data.flagged_count}`;
+                        }
+                        message += '\n\nApplications will be retried during the next monitoring cycle.';
+                        alert(message);
+                        loadFailedApplications(); // Refresh the table
+                    } else {
+                        alert('Error flagging application for retry: ' + (data.error || 'Unknown error'));
+                    }
+                })
+                .catch(error => {
+                    console.error('Error flagging application for retry:', error);
+                    alert('Error flagging application for retry');
+                });
+            }
         }
 
         function removeFailedApplication(obid) {
@@ -1988,6 +2341,259 @@
                     alert('Error removing failed application');
                 });
             }
+        }
+
+        function toggleFailedApplicationDetails(obid) {
+            const detailsRow = document.getElementById(`details-${obid}`);
+            const expandBtn = document.getElementById(`expand-${obid}`);
+            
+            if (detailsRow.style.display === 'none' || !detailsRow.style.display) {
+                detailsRow.style.display = 'table-row';
+                expandBtn.classList.add('expanded');
+                expandBtn.innerHTML = '<i class="fas fa-chevron-down"></i>';
+            } else {
+                detailsRow.style.display = 'none';
+                expandBtn.classList.remove('expanded');
+                expandBtn.innerHTML = '<i class="fas fa-chevron-right"></i>';
+            }
+        }
+
+        let currentEditingObid = null;
+
+        function showEditFieldsDialog(obid) {
+            currentEditingObid = obid;
+            const dialog = document.getElementById('editFieldsDialog');
+            const content = document.getElementById('dialogContent');
+            const saveBtn = document.getElementById('saveFieldsBtn');
+            
+            // Show dialog with loading state
+            dialog.classList.remove('hidden');
+            content.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin"></i> Loading field information...</div>';
+            saveBtn.disabled = true;
+            
+            // Fetch missing fields for this application
+            fetch(`/api/failed-applications/${obid}/missing-fields`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success && data.missing_fields) {
+                        renderMissingFieldsForm(data.missing_fields, data.configured_fields);
+                        saveBtn.disabled = false;
+                    } else {
+                        content.innerHTML = `<div class="error">Error loading field information: ${data.error || 'Unknown error'}</div>`;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading missing fields:', error);
+                    content.innerHTML = '<div class="error">Error loading field information</div>';
+                });
+        }
+
+        function renderMissingFieldsForm(missingFields, configuredFields) {
+            const content = document.getElementById('dialogContent');
+            
+            if (!missingFields || missingFields.length === 0) {
+                content.innerHTML = '<div class="info">No missing fields found for this application.</div>';
+                return;
+            }
+
+            let formHtml = '<div class="missing-fields-form">';
+            formHtml += '<p><strong>The following fields need to be configured with proper German selections:</strong></p>';
+            
+            missingFields.forEach(field => {
+                const fieldId = `field-${field.name}`;
+                const currentValue = configuredFields?.[field.name]?.value || '';
+                const germanContext = field.german_context || {};
+                const germanLabel = field.label || field.name;
+                
+                formHtml += `<div class="field-group">`;
+                formHtml += `<label for="${fieldId}">
+                    <strong>${germanLabel}</strong>
+                    ${field.name !== germanLabel ? `<small>(${field.name})</small>` : ''}
+                </label>`;
+                
+                // Show current state if available
+                if (germanContext.current_state) {
+                    formHtml += `<div class="current-state">
+                        <strong>Current state:</strong> 
+                        <span class="current-value">${germanContext.current_state}</span>
+                    </div>`;
+                }
+                
+                if (field.type === 'select' && field.options && field.options.length > 0) {
+                    formHtml += `<select id="${fieldId}" name="${field.name}">`;
+                    formHtml += `<option value="">-- Bitte auswählen / Please select --</option>`;
+                    
+                    // Use the German options from the actual form
+                    const optionsToUse = field.options.length > 0 ? field.options : ['Ja', 'Nein'];
+                    
+                    optionsToUse.forEach(option => {
+                        const optionValue = option;
+                        const optionText = option;
+                        const selected = optionValue === currentValue ? 'selected' : '';
+                        formHtml += `<option value="${optionValue}" ${selected}>${optionText}</option>`;
+                    });
+                    
+                    formHtml += `</select>`;
+                    
+                    // Show available options info
+                    if (field.options.length > 0) {
+                        formHtml += `<div class="field-description">
+                            <strong>Available options from form:</strong> ${field.options.join(', ')}
+                        </div>`;
+                    }
+                } else {
+                    // For text fields or dropdowns without options
+                    formHtml += `<input type="text" id="${fieldId}" name="${field.name}" value="${currentValue}" 
+                                    placeholder="Enter value for ${germanLabel}">`;
+                }
+                
+                if (field.reason) {
+                    formHtml += `<div class="field-description">
+                        <i class="fas fa-info-circle"></i> ${field.reason}
+                    </div>`;
+                }
+                
+                // Show configured value if different from current selection
+                if (field.configured_value && field.configured_value !== germanContext.current_state) {
+                    formHtml += `<div class="field-description">
+                        <strong>Currently configured:</strong> ${field.configured_value}
+                    </div>`;
+                }
+                
+                formHtml += `</div>`;
+            });
+            
+            formHtml += '</div>';
+            content.innerHTML = formHtml;
+        }
+
+        function saveFieldsAndRetry() {
+            if (!currentEditingObid) return;
+            
+            console.log('=== SAVE FIELDS AND RETRY ===');
+            console.log('Current editing OBID:', currentEditingObid);
+            
+            const formElements = document.querySelectorAll('#dialogContent input, #dialogContent select');
+            const fieldValues = {};
+            let hasEmptyFields = false;
+            
+            formElements.forEach(element => {
+                if (element.name) {
+                    fieldValues[element.name] = element.value;
+                    if (!element.value) {
+                        hasEmptyFields = true;
+                    }
+                }
+            });
+            
+            console.log('Field values to save:', fieldValues);
+            
+            if (hasEmptyFields) {
+                console.log('ERROR: Empty fields detected');
+                alert('Please fill in all required fields before saving.');
+                return;
+            }
+            
+            // Disable save button and show loading
+            const saveBtn = document.getElementById('saveFieldsBtn');
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+            
+            console.log('Sending field update request...');
+            
+            // Send field updates to backend
+            fetch(`/api/failed-applications/${currentEditingObid}/update-fields`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    field_values: fieldValues
+                })
+            })
+            .then(response => {
+                console.log('Field update response status:', response.status);
+                return response.json();
+            })
+            .then(data => {
+                console.log('Field update response data:', data);
+                if (data.success) {
+                    // Store OBID before closing dialog (which sets currentEditingObid to null)
+                    const obidToRetry = currentEditingObid;
+                    
+                    // Close dialog
+                    closeEditFieldsDialog();
+                    
+                    // Show success message
+                    alert('Fields updated successfully! Attempting to retry application...');
+                    
+                    console.log('Fields updated successfully, now triggering retry for:', obidToRetry);
+                    
+                    // Small delay to ensure database writes are completed
+                    setTimeout(() => {
+                        // Trigger retry with stored OBID
+                        retryUpdatedApplication(obidToRetry);
+                    }, 500);
+                } else {
+                    console.error('Field update failed:', data);
+                    alert('Error updating fields: ' + (data.error || 'Unknown error'));
+                    saveBtn.disabled = false;
+                    saveBtn.innerHTML = '<i class="fas fa-save"></i> Save & Retry Application';
+                }
+            })
+            .catch(error => {
+                console.error('Error updating fields:', error);
+                alert('Error updating fields');
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = '<i class="fas fa-save"></i> Save & Retry Application';
+            });
+        }
+
+        function retryUpdatedApplication(obid) {
+            console.log('=== RETRY UPDATED APPLICATION ===');
+            console.log('Attempting to retry application:', obid);
+            
+            fetch(`/api/failed-applications/${obid}/retry`, {
+                method: 'POST'
+            })
+            .then(response => {
+                console.log('Retry response status:', response.status);
+                return response.json();
+            })
+            .then(data => {
+                console.log('Retry response data:', data);
+                if (data.success) {
+                    let message = data.message || 'Application flagged for retry!';
+                    if (data.flagged_count && data.flagged_count > 1) {
+                        message += `\n\nTotal applications flagged: ${data.flagged_count}`;
+                        message += '\n(This includes other applications that failed due to the same field issues you just fixed)';
+                    }
+                    message += '\n\nApplications will be retried during the next monitoring cycle.';
+                    console.log('Retry successful, showing success message');
+                    alert(message);
+                    loadFailedApplications(); // Refresh the table
+                } else {
+                    console.error('Retry failed with error:', data.error);
+                    alert('Error retrying application: ' + (data.error || 'Unknown error'));
+                }
+            })
+            .catch(error => {
+                console.error('Network/fetch error during retry:', error);
+                alert('Error retrying application: Network or server error - ' + error.message);
+            });
+            
+            console.log('=== RETRY REQUEST SENT ===');
+        }
+
+        function closeEditFieldsDialog() {
+            const dialog = document.getElementById('editFieldsDialog');
+            dialog.classList.add('hidden');
+            currentEditingObid = null;
+            
+            // Reset save button
+            const saveBtn = document.getElementById('saveFieldsBtn');
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<i class="fas fa-save"></i> Save & Retry Application';
         }
 
         function addTestFailedApplication() {
@@ -2305,20 +2911,32 @@
                     const settings = config.settings || {};
                     const telegram = settings.telegram || {};
                     const filters = settings.filters || {};
+                    const applicationText = settings.application_text || {};
                     
                     // General settings
                     document.getElementById('testMode').checked = settings.test_mode || false;
                     document.getElementById('autoApply').checked = settings.auto_apply || false;
+                    document.getElementById('autoStart').checked = settings.auto_start || false;
                     document.getElementById('fastMode').checked = settings.fast_mode || false;
+                    document.getElementById('downloadListings').checked = settings.download_listings !== false; // Default to true
                     document.getElementById('checkInterval').value = settings.check_interval_minutes || 2;
-                    document.getElementById('autoAddFields').checked = settings.auto_add_fields || false;
+                    document.getElementById('autoAddFields').checked = settings.auto_add_fields !== false; // Default to true
+                    
+                    // Application text
+                    document.getElementById('applicationMessage').value = applicationText.message || '';
+                    
+                    // Text substitution
+                    const textSubstitution = settings.text_substitution || {};
+                    document.getElementById('noContact').value = textSubstitution.no_contact || '';
+                    document.getElementById('malePrefix').value = textSubstitution.male_prefix || '';
+                    document.getElementById('femalePrefix').value = textSubstitution.female_prefix || '';
                     
                     // Telegram settings
                     document.getElementById('telegramEnabled').checked = telegram.enabled || false;
                     document.getElementById('botToken').value = telegram.bot_token || '';
                     document.getElementById('chatId').value = telegram.chat_id || '';
                     document.getElementById('notifyMissingFields').checked = telegram.notify_missing_fields !== false;
-                    document.getElementById('notifyApplications').checked = telegram.notify_new_applications !== false;
+                    document.getElementById('notifyNewApplications').checked = telegram.notify_new_applications !== false;
                     document.getElementById('notifyErrors').checked = telegram.notify_errors !== false;
                     
                     // Filter settings
@@ -2338,6 +2956,8 @@
             if (configType === 'system' || configType === 'all') {
                 // Update system settings
                 settings.fast_mode = document.getElementById('fastMode').checked;
+                settings.auto_start = document.getElementById('autoStart').checked;
+                settings.download_listings = document.getElementById('downloadListings').checked;
                 settings.check_interval_minutes = parseInt(document.getElementById('checkInterval').value);
                 
                 // Update telegram settings
@@ -2345,7 +2965,7 @@
                 telegram.bot_token = document.getElementById('botToken').value;
                 telegram.chat_id = document.getElementById('chatId').value;
                 telegram.notify_missing_fields = document.getElementById('notifyMissingFields').checked;
-                telegram.notify_new_applications = document.getElementById('notifyApplications').checked;
+                telegram.notify_new_applications = document.getElementById('notifyNewApplications').checked;
                 telegram.notify_errors = document.getElementById('notifyErrors').checked;
             }
             
@@ -2354,6 +2974,16 @@
                 settings.test_mode = document.getElementById('testMode').checked;
                 settings.auto_apply = document.getElementById('autoApply').checked;
                 settings.auto_add_fields = document.getElementById('autoAddFields').checked;
+                
+                // Update application text
+                settings.application_text = settings.application_text || {};
+                settings.application_text.message = document.getElementById('applicationMessage').value;
+                
+                // Update text substitution
+                settings.text_substitution = settings.text_substitution || {};
+                settings.text_substitution.no_contact = document.getElementById('noContact').value;
+                settings.text_substitution.male_prefix = document.getElementById('malePrefix').value;
+                settings.text_substitution.female_prefix = document.getElementById('femalePrefix').value;
                 
                 // Update filter settings
                 const maxPrice = document.getElementById('maxPrice').value;
@@ -2387,7 +3017,7 @@
         }
 
         function clearTestData() {
-            if (!confirm('Are you sure you want to clear all test data? This will remove all applied and saved listings, allowing you to test with the same data again.')) {
+            if (!confirm('Are you sure you want to clear all test data? This will remove all applied listings, saved listings, failed applications, and pending field updates, allowing you to test with the same data again.')) {
                 return;
             }
             
@@ -2401,6 +3031,11 @@
             .then(result => {
                 if (result.success) {
                     let message = `✅ Test data cleared! Removed ${result.cleared_applied} applied and ${result.cleared_saved} saved listings`;
+                    
+                    // Add failed applications count if available
+                    if (result.cleared_failed !== undefined && result.cleared_failed > 0) {
+                        message += `, ${result.cleared_failed} failed applications`;
+                    }
                     
                     // Add pending field updates count if available
                     if (result.cleared_pending_updates !== undefined && result.cleared_pending_updates > 0) {
@@ -2693,5 +3328,26 @@
                 messages.forEach(addTelegramMessage);
             });
     </script>
+
+    <!-- Edit Fields Dialog -->
+    <div id="editFieldsDialog" class="dialog-overlay hidden">
+        <div class="dialog">
+            <div class="dialog-header">
+                <h3><i class="fas fa-edit"></i> Edit Missing Fields</h3>
+                <button class="close-dialog" onclick="closeEditFieldsDialog()">&times;</button>
+            </div>
+            <div id="dialogContent">
+                <div class="loading">
+                    <i class="fas fa-spinner fa-spin"></i> Loading field information...
+                </div>
+            </div>
+            <div class="dialog-actions">
+                <button class="btn btn-secondary" onclick="closeEditFieldsDialog()">Cancel</button>
+                <button class="btn btn-success" id="saveFieldsBtn" onclick="saveFieldsAndRetry()" disabled>
+                    <i class="fas fa-save"></i> Save & Retry Application
+                </button>
+            </div>
+        </div>
+    </div>
 </body>
 </html>

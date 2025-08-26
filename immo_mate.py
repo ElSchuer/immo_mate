@@ -13,6 +13,7 @@ import requests
 from datetime import datetime
 import logging
 from logging_config import setup_logging, get_logger, log_performance, log_error_with_context, logged
+from config_manager import config_manager, get_config, get_setting
 
 # Initialize logging system
 setup_logging(log_level=logging.INFO, log_to_file=True, log_to_console=True)
@@ -69,15 +70,21 @@ def log_telegram_to_web(message_type, content, status='sent'):
             pass
 
 class ImmoScoutWebManipulator:
-    def __init__(self, remote_debugging_port=9222):
+    def __init__(self, remote_debugging_port=9222, web_logger=None):
         self.remote_debugging_port = remote_debugging_port
         self.chrome_profile_path = os.path.join(os.getcwd(), "chrome-profile")
         self.driver = None
         self.collected_listings = []  # Store all found listings
         self.config_file = os.path.join(os.getcwd(), "config.json")
         self.applications_db_file = os.path.join(os.getcwd(), "applications_db.json")
+        self.pending_fields_db_path = os.path.join(os.getcwd(), "pending_field_updates_db.json")
         self.downloads_dir = os.path.join(os.getcwd(), "downloaded_listings")
-        self.config = self.load_config()
+        self.web_logger = web_logger  # Optional web logger for dashboard logging
+        
+        # Migrate configuration if needed
+        self._migrate_config_if_needed()
+        
+        self.config = get_config()
         self.applications_db = self.load_applications_db()
         
         # Create downloads directory if it doesn't exist
@@ -88,8 +95,14 @@ class ImmoScoutWebManipulator:
         
         # Connect to Chrome
         chrome_options = Options()
-        chrome_options.add_experimental_option("debuggerAddress", f"localhost:{remote_debugging_port}")
+        chrome_options.add_experimental_option("debuggerAddress", f"localhost:{self.remote_debugging_port}")
         self.driver = webdriver.Chrome(options=chrome_options)
+    
+    def log(self, message, level='info'):
+        """Log to both console and web logger if available"""
+        print(message)  # Always print to console
+        if self.web_logger:
+            getattr(self.web_logger, level)(message)
 
     def ensure_chrome_running(self):
         """Ensure Chrome is running with remote debugging, start it if not"""
@@ -161,6 +174,44 @@ class ImmoScoutWebManipulator:
             print("Please start Chrome manually with:")
             print(f'chrome.exe --remote-debugging-port={self.remote_debugging_port} --user-data-dir="{self.chrome_profile_path}"')
             sys.exit(1)
+
+    def _migrate_config_if_needed(self):
+        """Migrate configuration from applications_db.json to config.json if needed"""
+        try:
+            # Check if config.json exists
+            if os.path.exists(self.config_file):
+                return  # Already migrated
+            
+            # Check if applications_db.json has settings to migrate
+            if not os.path.exists(self.applications_db_file):
+                return  # No file to migrate from
+            
+            print("📋 Migrating configuration from applications_db.json to config.json...")
+            
+            # Perform migration
+            if config_manager.migrate_from_applications_db(self.applications_db_file):
+                print("✅ Configuration migrated successfully!")
+                
+                # Ask user if they want to remove settings from applications_db.json
+                print("\n❓ Would you like to remove the settings section from applications_db.json?")
+                print("   This is recommended to avoid confusion (y/n): ", end="")
+                
+                try:
+                    response = input().strip().lower()
+                    if response in ['y', 'yes']:
+                        if config_manager.remove_settings_from_applications_db(self.applications_db_file):
+                            print("✅ Settings removed from applications_db.json")
+                        else:
+                            print("⚠️ Could not remove settings from applications_db.json")
+                    else:
+                        print("⚠️ Settings kept in applications_db.json - remember to use config.json for settings now")
+                except KeyboardInterrupt:
+                    print("\n⚠️ Migration completed but settings kept in applications_db.json")
+            else:
+                print("❌ Migration failed - continuing with default configuration")
+                
+        except Exception as e:
+            print(f"⚠️ Error during configuration migration: {e}")
 
     def load_config(self):
         """Load configuration from config.json"""
@@ -245,7 +296,7 @@ class ImmoScoutWebManipulator:
     def send_telegram_message(self, message):
         """Send a message via Telegram bot"""
         try:
-            telegram_settings = self.applications_db.get("settings", {}).get("telegram", {})
+            telegram_settings = get_setting('telegram', {})
             
             if not telegram_settings.get("enabled", False):
                 return False
@@ -293,7 +344,7 @@ class ImmoScoutWebManipulator:
     def notify_missing_fields(self, obid, missing_fields, listing_title="Unknown"):
         """Send Telegram notification about missing fields"""
         try:
-            telegram_settings = self.applications_db.get("settings", {}).get("telegram", {})
+            telegram_settings = get_setting('telegram', {})
             
             if not telegram_settings.get("notify_missing_fields", True):
                 return
@@ -323,10 +374,309 @@ class ImmoScoutWebManipulator:
         except Exception as e:
             print(f"Error sending missing fields notification: {e}")
 
+    def request_missing_field_value(self, obid, field_info, listing_title="Unknown"):
+        """Send interactive Telegram message requesting a specific field value"""
+        try:
+            telegram_settings = get_setting('telegram', {})
+            
+            if not telegram_settings.get("enabled", False):
+                print(f"⚠️ Telegram not enabled, cannot request field value interactively")
+                return None
+            
+            field_name = field_info.get('name', 'Unknown')
+            field_label = field_info.get('label', 'Unknown') 
+            field_type = field_info.get('type', 'Unknown')
+            required_text = " (REQUIRED)" if field_info.get('required', False) else ""
+            
+            message = f"❓ MISSING FIELD VALUE NEEDED\n\n"
+            message += f"📋 Listing: {obid}\n"
+            message += f"🏠 Title: {listing_title[:50]}...\n\n"
+            message += f"Missing field{required_text}:\n"
+            message += f"• Field: {field_name}\n"
+            message += f"• Label: {field_label}\n"
+            message += f"• Type: {field_type}\n\n"
+            
+            if field_type == "select" and "options" in field_info:
+                options = [opt.get("value", opt.get("text", "")) for opt in field_info.get("options", [])]
+                message += f"Available options:\n"
+                for i, option in enumerate(options[:10], 1):  # Limit to 10 options
+                    message += f"{i}. {option}\n"
+                if len(options) > 10:
+                    message += f"... and {len(options) - 10} more\n"
+                message += f"\nPlease reply with the NUMBER (1-{min(len(options), 10)}) or the EXACT VALUE you want to use.\n"
+            else:
+                message += f"Please reply with the value you want to use for this field.\n"
+            
+            message += f"\n🌐 View listing: https://www.immobilienscout24.de/expose/{obid}"
+            message += f"\n\n⏱️ Reply within 5 minutes to continue with application."
+            
+            # Send the message
+            if self.send_telegram_message(message):
+                print(f"📱 Sent interactive request for field '{field_name}' via Telegram")
+                
+                # Wait for user response (simplified - in practice would need webhook/polling)
+                print(f"⏳ Waiting for user response for field '{field_name}'...")
+                print(f"💡 Please check your Telegram and reply with the value for '{field_label}'")
+                
+                # For now, return None to indicate interactive mode was initiated
+                # In a full implementation, this would wait for the actual Telegram response
+                return "INTERACTIVE_MODE_INITIATED"
+            else:
+                print(f"❌ Failed to send interactive Telegram request")
+                return None
+                
+        except Exception as e:
+            print(f"Error sending interactive field request: {e}")
+            return None
+
+    def save_pending_field_request(self, obid, field_info, listing_data):
+        """Save a pending field request that's waiting for user response"""
+        try:
+            pending_file = "pending_field_updates_db.json"
+            
+            # Load existing pending requests
+            try:
+                with open(pending_file, 'r', encoding='utf-8') as f:
+                    pending_db = json.load(f)
+            except FileNotFoundError:
+                pending_db = {'pending_requests': {}}
+            except:
+                pending_db = {'pending_requests': {}}
+            
+            # Create unique request ID
+            request_id = f"{obid}_{field_info['name']}_{int(time.time())}"
+            
+            # Save pending request
+            pending_db['pending_requests'][request_id] = {
+                'obid': obid,
+                'field_info': field_info,
+                'listing_data': listing_data,
+                'timestamp': datetime.now().isoformat(),
+                'status': 'waiting_for_response'
+            }
+            
+            # Save to file
+            with open(pending_file, 'w', encoding='utf-8') as f:
+                json.dump(pending_db, f, indent=2, ensure_ascii=False)
+            
+            print(f"💾 Saved pending field request: {request_id}")
+            return request_id
+            
+        except Exception as e:
+            print(f"❌ Error saving pending field request: {e}")
+            return None
+
+    def process_field_response(self, field_value, request_id=None, obid=None, field_name=None):
+        """Process a field value response from Telegram and retry the application"""
+        try:
+            pending_file = "pending_field_updates_db.json"
+            
+            # Load pending requests
+            try:
+                with open(pending_file, 'r', encoding='utf-8') as f:
+                    pending_db = json.load(f)
+            except:
+                print("❌ No pending requests found")
+                return False
+            
+            # Find the request to process
+            target_request = None
+            target_request_id = None
+            
+            if request_id:
+                target_request = pending_db.get('pending_requests', {}).get(request_id)
+                target_request_id = request_id
+            elif obid and field_name:
+                # Find by obid and field name
+                for req_id, req_data in pending_db.get('pending_requests', {}).items():
+                    if (req_data.get('obid') == obid and 
+                        req_data.get('field_info', {}).get('name') == field_name):
+                        target_request = req_data
+                        target_request_id = req_id
+                        break
+            
+            if not target_request:
+                print(f"❌ No matching pending request found")
+                return False
+            
+            # Extract request data
+            obid = target_request['obid']
+            field_info = target_request['field_info']
+            listing_data = target_request['listing_data']
+            field_name = field_info['name']
+            
+            print(f"✅ Processing field response: {field_name} = '{field_value}' for {obid}")
+            
+            # Validate response for select fields
+            if field_info['type'] == 'select' and 'options' in field_info:
+                options = field_info['options']
+                valid_values = [opt.get("value", opt.get("text", "")) for opt in options]
+                
+                # Check if response is a number (option selection)
+                if field_value.isdigit():
+                    option_index = int(field_value) - 1
+                    if 0 <= option_index < len(valid_values):
+                        field_value = valid_values[option_index]
+                        print(f"📋 Selected option {int(field_value) + 1}: '{field_value}'")
+                    else:
+                        print(f"❌ Invalid option number: {field_value}")
+                        return False
+                elif field_value not in valid_values:
+                    print(f"❌ Invalid value '{field_value}'. Valid options: {', '.join(valid_values)}")
+                    return False
+            
+            # Update the configuration with the new field value
+            if self.add_field_to_config(field_name, field_value, field_info):
+                print(f"✅ Added field '{field_name}' = '{field_value}' to configuration")
+                
+                # Remove from pending requests
+                del pending_db['pending_requests'][target_request_id]
+                
+                # Save updated pending requests
+                with open(pending_file, 'w', encoding='utf-8') as f:
+                    json.dump(pending_db, f, indent=2, ensure_ascii=False)
+                
+                # Send confirmation message
+                confirmation_msg = f"✅ FIELD VALUE RECEIVED\n\n"
+                confirmation_msg += f"📋 Listing: {obid}\n"
+                confirmation_msg += f"🏠 Field: {field_info.get('label', field_name)}\n"
+                confirmation_msg += f"💾 Value: {field_value}\n\n"
+                confirmation_msg += f"🔄 Retrying application now..."
+                
+                self.send_telegram_message(confirmation_msg)
+                
+                # Retry the application
+                return self.retry_application_with_updated_config(obid, listing_data)
+            else:
+                print(f"❌ Failed to add field to configuration")
+                return False
+                
+        except Exception as e:
+            print(f"❌ Error processing field response: {e}")
+            return False
+
+    def add_field_to_config(self, field_name, field_value, field_info):
+        """Add a field value to the applications configuration"""
+        try:
+            # Update applications_db with the new field
+            general_fields = self.applications_db.setdefault("general_form_fields", {}).setdefault("common_fields", {})
+            
+            general_fields[field_name] = {
+                "value": field_value,
+                "label": field_info.get("label", "User provided"),
+                "type": field_info.get("type", "input"),
+                "user_provided": True,
+                "added_date": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            }
+            
+            # Add additional field-specific information
+            if field_info.get('required', False):
+                general_fields[field_name]["required"] = True
+            if "options" in field_info:
+                general_fields[field_name]["options"] = field_info["options"]
+            
+            # Save the updated database
+            self.save_applications_db()
+            
+            print(f"💾 Successfully added '{field_name}' = '{field_value}' to applications database")
+            return True
+            
+        except Exception as e:
+            print(f"❌ Error adding field to config: {e}")
+            return False
+
+    def retry_application_with_updated_config(self, obid, listing_data):
+        """Retry application after configuration has been updated with user-provided values"""
+        try:
+            print(f"🔄 Retrying application for {obid} with updated configuration...")
+            
+            # Navigate back to the listing
+            detail_url = f"https://www.immobilienscout24.de/expose/{obid}"
+            self.driver.get(detail_url)
+            time.sleep(3)
+            
+            # Try to find and click the message button again
+            message_button = None
+            message_selectors = [
+                "//button[@data-qa='sendButton' and @data-testid='contact-button']",
+                "//button[contains(@class, 'button-primary') and contains(text(), 'Nachricht')]",
+                "//button[@data-testid='contact-button']",
+                "//button[@data-qa='sendButton']"
+            ]
+            
+            for selector in message_selectors:
+                try:
+                    message_button = self.driver.find_element(By.XPATH, selector)
+                    if message_button.is_displayed() and message_button.is_enabled():
+                        print(f"✅ Found message button for retry")
+                        break
+                except:
+                    continue
+            
+            if not message_button:
+                self.log(f"❌ Could not find message button for retry of {obid}", 'error')
+                return False
+            
+            # Click the message button
+            self.log(f"📝 Opening application form for retry: {obid}")
+            try:
+                message_button.click()
+            except:
+                self.driver.execute_script("arguments[0].click();", message_button)
+            
+            time.sleep(3)
+            
+            # Analyze the form again
+            discovered_fields = self.analyze_form_fields(obid)
+            
+            # Check if there are still missing fields
+            missing_fields = self.check_missing_fields(discovered_fields)
+            
+            if missing_fields:
+                print(f"⚠️ Still missing {len(missing_fields)} fields after update:")
+                for field in missing_fields:
+                    print(f"   - {field['name']}: {field.get('label', 'Unknown')}")
+                
+                # If there are still missing fields, we could potentially ask for more
+                # For now, we'll proceed with what we have
+                self.log(f"⚠️ Proceeding with {len(missing_fields)} remaining missing fields")
+            
+            # Attempt to fill and submit the application
+            success = self.fill_and_submit_application(obid, discovered_fields, listing_data)
+            
+            if success:
+                self.mark_as_applied(obid, discovered_fields, listing_data)
+                self.log(f"✅ Successfully applied to {obid} after interactive field update")
+                
+                # Send success notification
+                test_mode = config_manager.get_setting('test_mode')
+                success_msg = f"🎉 APPLICATION SUCCESSFUL!\n\n"
+                success_msg += f"📋 Listing: {obid}\n"
+                success_msg += f"🏠 Title: {listing_data.get('title', 'Unknown')[:50]}...\n"
+                success_msg += f"✅ Applied successfully after providing missing field value"
+                
+                self.send_telegram_message(success_msg)
+                return True
+            else:
+                self.log(f"❌ Failed to apply to {obid} even after interactive field update", 'error')
+                
+                # Send failure notification
+                failure_msg = f"❌ APPLICATION FAILED\n\n"
+                failure_msg += f"📋 Listing: {obid}\n"
+                failure_msg += f"🏠 Title: {listing_data.get('title', 'Unknown')[:50]}...\n"
+                failure_msg += f"❌ Application failed even after providing field value"
+                
+                self.send_telegram_message(failure_msg)
+                return False
+                
+        except Exception as e:
+            self.log(f"❌ Error retrying application for {obid}: {e}", 'error')
+            return False
+
     def notify_new_application(self, obid, listing_title="Unknown", success=True, test_mode=True):
         """Send Telegram notification about new application with detailed information"""
         try:
-            telegram_settings = self.applications_db.get("settings", {}).get("telegram", {})
+            telegram_settings = get_setting('telegram', {})
             
             if not telegram_settings.get("notify_new_applications", True):
                 return
@@ -351,8 +701,11 @@ class ImmoScoutWebManipulator:
             message += f"📐 {listing_details.get('rooms', 'N/A')} • {listing_details.get('sqm', 'N/A')}\n"
             message += f"📍 {listing_details.get('address', 'N/A')}\n\n"
             
-            # Application Message (if available)
-            message_text = general_fields.get('message', {}).get('value', '')
+            # Application Message (get from config first, then fallback to applications_db)
+            message_text = config_manager.get_setting('application_text', {}).get('message', '')
+            if not message_text:
+                # Fallback to applications_db for backwards compatibility
+                message_text = general_fields.get('message', {}).get('value', '')
             if not message_text:
                 # Check if message was filled in this specific application
                 for text_area in application_fields.get('text_areas', []):
@@ -453,7 +806,7 @@ class ImmoScoutWebManipulator:
     def notify_error(self, error_message, context="General"):
         """Send Telegram notification about errors"""
         try:
-            telegram_settings = self.applications_db.get("settings", {}).get("telegram", {})
+            telegram_settings = get_setting('telegram', {})
             
             if not telegram_settings.get("notify_errors", True):
                 return
@@ -495,13 +848,10 @@ class ImmoScoutWebManipulator:
         # Test the connection
         test_message = f"🎉 ImmoMate Telegram Bot Setup Complete!\n\nYou will now receive notifications for:\n• Missing application fields\n• New listings and applications\n• System errors"
         
-        # Temporarily set the values to test
-        if "telegram" not in self.applications_db["settings"]:
-            self.applications_db["settings"]["telegram"] = {}
-        
-        self.applications_db["settings"]["telegram"]["bot_token"] = bot_token
-        self.applications_db["settings"]["telegram"]["chat_id"] = chat_id
-        self.applications_db["settings"]["telegram"]["enabled"] = True
+        # Temporarily set the values to test using config manager
+        config_manager.set_setting('telegram.bot_token', bot_token)
+        config_manager.set_setting('telegram.chat_id', chat_id)
+        config_manager.set_setting('telegram.enabled', True)
         
         print("\n🧪 Testing connection...")
         if self.send_telegram_message(test_message):
@@ -512,6 +862,168 @@ class ImmoScoutWebManipulator:
             print("❌ Telegram bot setup failed!")
             print("Please check your bot token and chat ID")
             return False
+
+    def handle_telegram_field_response(self, obid, field_name, user_response):
+        """Handle Telegram response for missing field value"""
+        try:
+            self.log(f"📥 Received Telegram response for {obid} - {field_name}: {user_response}", 'info')
+            
+            # Process the field response and retry application
+            success = self.process_field_response(obid, field_name, user_response)
+            
+            if success:
+                self.log(f"✅ Successfully processed field response and retried application for {obid}", 'info')
+                return True
+            else:
+                self.log(f"❌ Failed to process field response for {obid}", 'warning')
+                return False
+                
+        except Exception as e:
+            self.log(f"❌ Error handling Telegram field response: {e}", 'error')
+            return False
+
+    def start_telegram_bot_listener(self):
+        """Start Telegram bot to listen for user responses (runs in background thread)"""
+        try:
+            bot_token = config_manager.get_setting('telegram.bot_token')
+            chat_id = config_manager.get_setting('telegram.chat_id')
+            
+            if not bot_token or not chat_id:
+                self.log("⚠️ Telegram bot not configured, skipping message listener", 'warning')
+                return
+            
+            import threading
+            import requests
+            
+            def poll_telegram_messages():
+                """Poll Telegram for new messages"""
+                offset = 0
+                self.log("🤖 Telegram bot listener started", 'info')
+                
+                while True:
+                    try:
+                        # Get updates from Telegram
+                        url = f"https://api.telegram.org/bot{bot_token}/getUpdates"
+                        params = {'offset': offset, 'timeout': 30}
+                        response = requests.get(url, params=params, timeout=35)
+                        
+                        if response.status_code == 200:
+                            data = response.json()
+                            
+                            for update in data.get('result', []):
+                                offset = max(offset, update['update_id'] + 1)
+                                
+                                if 'message' in update and update['message'].get('chat', {}).get('id') == int(chat_id):
+                                    message_text = update['message'].get('text', '').strip()
+                                    
+                                    # Check if this is a response to a field request
+                                    if message_text and not message_text.startswith('/'):
+                                        self.process_telegram_message(message_text)
+                        
+                        time.sleep(1)  # Short delay between polls
+                        
+                    except Exception as e:
+                        self.log(f"❌ Error in Telegram polling: {e}", 'error')
+                        time.sleep(5)  # Wait longer on error
+            
+            # Start polling in background thread
+            telegram_thread = threading.Thread(target=poll_telegram_messages, daemon=True)
+            telegram_thread.start()
+            
+        except Exception as e:
+            self.log(f"❌ Error starting Telegram bot listener: {e}", 'error')
+
+    def process_telegram_message(self, message_text):
+        """Process incoming Telegram message to check for field responses"""
+        try:
+            # Load pending field requests
+            pending_requests = self.load_pending_field_requests()
+            
+            if not pending_requests:
+                # Send help message if no pending requests
+                self.send_telegram_message("No pending field requests found. I'll let you know when I need information for applications!")
+                return False
+            
+            # Try to find the most recent pending request (FIFO approach)
+            # In a more sophisticated implementation, you could parse message format like "obid:field:value"
+            sorted_requests = sorted(pending_requests.items(), key=lambda x: x[1].get('timestamp', 0))
+            
+            if sorted_requests:
+                request_id, request_data = sorted_requests[0]  # Get oldest request
+                obid = request_data.get('obid')
+                field_name = request_data.get('field_name')
+                field_label = request_data.get('field_label', field_name)
+                
+                if obid and field_name:
+                    # Process the response
+                    success = self.process_field_response(obid, field_name, message_text)
+                    
+                    if success:
+                        # Send confirmation
+                        confirmation_msg = f"✅ Thank you! I received your response for '{field_label}': {message_text}\n\nI'm now retrying the application for listing {obid}..."
+                        self.send_telegram_message(confirmation_msg)
+                        
+                        # Remove the processed request
+                        del pending_requests[request_id]
+                        self.save_pending_field_requests(pending_requests)
+                        
+                        # Send status update about remaining requests
+                        remaining_count = len(pending_requests)
+                        if remaining_count > 0:
+                            status_msg = f"📋 You have {remaining_count} more field request(s) pending. I'll ask for the next one shortly."
+                            self.send_telegram_message(status_msg)
+                        
+                        return True
+                    else:
+                        # Failed to process - send error message
+                        error_msg = f"❌ Sorry, I couldn't process your response for '{field_label}'. Please try again or check if the value format is correct."
+                        self.send_telegram_message(error_msg)
+                        return False
+            
+            return False
+            
+        except Exception as e:
+            self.log(f"❌ Error processing Telegram message: {e}", 'error')
+            error_msg = f"❌ Sorry, I encountered an error processing your message. Please try again later."
+            self.send_telegram_message(error_msg)
+            return False
+
+    def load_pending_field_requests(self):
+        """Load pending field requests from database"""
+        try:
+            if os.path.exists(self.pending_fields_db_path):
+                with open(self.pending_fields_db_path, 'r', encoding='utf-8') as f:
+                    return json.load(f)
+            return {}
+        except Exception as e:
+            self.log(f"❌ Error loading pending field requests: {e}", 'error')
+            return {}
+
+    def save_pending_field_requests(self, pending_requests):
+        """Save pending field requests to database"""
+        try:
+            with open(self.pending_fields_db_path, 'w', encoding='utf-8') as f:
+                json.dump(pending_requests, f, indent=2, ensure_ascii=False)
+        except Exception as e:
+            self.log(f"❌ Error saving pending field requests: {e}", 'error')
+
+    def handle_external_field_response(self, user_message):
+        """Handle field response from external source (e.g., separate Telegram bot)"""
+        try:
+            self.log(f"📥 Processing external field response: {user_message}", 'info')
+            
+            # Process the message
+            success = self.process_telegram_message(user_message)
+            
+            if success:
+                return {"status": "success", "message": "Field response processed successfully"}
+            else:
+                return {"status": "error", "message": "No matching pending field requests found"}
+                
+        except Exception as e:
+            error_msg = f"Error processing external field response: {e}"
+            self.log(f"❌ {error_msg}", 'error')
+            return {"status": "error", "message": error_msg}
 
     def download_listing_page(self, obid):
         """Download the listing page for archival purposes"""
@@ -557,7 +1069,7 @@ class ImmoScoutWebManipulator:
         
         application_record = {
             "applied_date": datetime.now().isoformat(),
-            "test_mode": self.applications_db.get("settings", {}).get("test_mode", True),
+            "test_mode": get_setting("test_mode", True),
             "application_data": application_data
         }
         
@@ -590,6 +1102,124 @@ class ImmoScoutWebManipulator:
                 return field_config.get("value", "")
         
         return None
+
+    def substitute_application_text(self, message_template, listing_details):
+        """
+        Substitute variables in application text template with actual values
+        
+        Args:
+            message_template (str): Template text with {salutation} and {street} placeholders
+            listing_details (dict): Listing information containing address and contact_name
+            
+        Returns:
+            tuple: (substituted_text, success, error_message)
+        """
+        try:
+            # Get text substitution settings from config
+            text_sub_config = config_manager.get_setting('text_substitution', {})
+            no_contact = text_sub_config.get('no_contact', 'Sehr geehrte Damen und Herren')
+            male_prefix = text_sub_config.get('male_prefix', 'Sehr geehrter Herr')
+            female_prefix = text_sub_config.get('female_prefix', 'Sehr geehrte Frau')
+            
+            # Extract street from address
+            address = listing_details.get('address', '')
+            street = self.extract_street_from_address(address)
+            
+            if not street or street == 'N/A':
+                return None, False, f"No street information available in address: {address}"
+            
+            # Generate salutation based on contact information
+            contact_name = listing_details.get('contact_name', '')
+            salutation = self.generate_salutation(contact_name, no_contact, male_prefix, female_prefix)
+            
+            if not salutation:
+                return None, False, f"Could not generate salutation for contact: {contact_name}"
+            
+            # Perform substitutions
+            substituted_text = message_template.replace('{salutation}', salutation)
+            substituted_text = substituted_text.replace('{street}', street)
+            
+            # Check if all substitutions were made
+            if '{salutation}' in substituted_text or '{street}' in substituted_text:
+                return None, False, "Not all placeholders could be substituted"
+            
+            return substituted_text, True, ""
+            
+        except Exception as e:
+            return None, False, f"Text substitution error: {str(e)}"
+    
+    def extract_street_from_address(self, address):
+        """
+        Extract street information from full address
+        
+        Args:
+            address (str): Full address string
+            
+        Returns:
+            str: Street name or None if not found
+        """
+        if not address or address == 'N/A':
+            return None
+            
+        # Clean up common address formats
+        # Remove distance information (e.g., "1.2 km | Musterstraße 123")
+        if '|' in address:
+            address = address.split('|')[-1].strip()
+        
+        # Remove city information if present (typically after comma)
+        if ',' in address:
+            street_part = address.split(',')[0].strip()
+        else:
+            street_part = address.strip()
+        
+        # Remove postal code if present (typically 5 digits at start)
+        import re
+        street_part = re.sub(r'^\d{5}\s*', '', street_part)
+        
+        if street_part and len(street_part) > 2:
+            return street_part
+        
+        return None
+    
+    def generate_salutation(self, contact_name, no_contact, male_prefix, female_prefix):
+        """
+        Generate appropriate salutation based on contact information
+        
+        Args:
+            contact_name (str): Contact person name
+            no_contact (str): Default salutation when no contact
+            male_prefix (str): Prefix for male contacts
+            female_prefix (str): Prefix for female contacts
+            
+        Returns:
+            str: Appropriate salutation
+        """
+        if not contact_name or contact_name == 'N/A' or not contact_name.strip():
+            return no_contact
+        
+        contact_lower = contact_name.lower()
+        
+        # Check for male indicator
+        if 'herr ' in contact_lower or contact_lower.startswith('herr '):
+            # Extract name after "Herr"
+            name_part = contact_name.split('Herr', 1)[-1].strip()
+            if name_part:
+                return f"{male_prefix} {name_part}"
+            else:
+                return f"{male_prefix} {contact_name}"
+        
+        # Check for female indicator  
+        elif 'frau ' in contact_lower or contact_lower.startswith('frau '):
+            # Extract name after "Frau"
+            name_part = contact_name.split('Frau', 1)[-1].strip()
+            if name_part:
+                return f"{female_prefix} {name_part}"
+            else:
+                return f"{female_prefix} {contact_name}"
+        
+        # If contact name exists but no gender indicator, use no_contact default
+        else:
+            return no_contact
 
     def check_missing_fields(self, discovered_fields):
         """Check if any discovered fields are missing from our general database"""
@@ -645,16 +1275,227 @@ class ImmoScoutWebManipulator:
         
         return missing_fields
 
-    def ask_user_for_missing_fields(self, missing_fields):
-        """Ask user if they want to proceed despite missing fields (or auto-proceed in auto mode)"""
-        auto_apply = self.applications_db.get("settings", {}).get("auto_apply", False)
-        fast_mode = self.applications_db.get("settings", {}).get("fast_mode", False)
+    def check_unfilled_configured_fields(self, discovered_fields):
+        """Check if configured fields are properly filled (for dropdowns with empty selections)"""
+        unfilled_fields = []
+        general_fields = self.applications_db.get("general_form_fields", {}).get("common_fields", {})
         
+        # Check configured dropdown fields to see if they have valid selections
+        for field in discovered_fields.get("dropdowns", []):
+            # Try multiple ways to get a valid field identifier
+            field_name = field.get("name")
+            field_id = field.get("id") 
+            
+            # Use the most reliable identifier (prefer name, fall back to id)
+            primary_identifier = field_name if field_name and self.is_valid_field_name(field_name) else field_id
+            
+            if primary_identifier and primary_identifier in general_fields:
+                # This field is configured, check if it has a valid selection
+                selected_option = next((opt for opt in field.get('options', []) if opt.get('selected')), None)
+                
+                if not selected_option or not selected_option.get('value'):
+                    # No valid selection found - field is unfilled
+                    configured_value = general_fields[primary_identifier].get('value', '')
+                    available_options = [opt.get('value', '') for opt in field.get('options', []) if opt.get('value')]
+                    
+                    # Try to get a better German label by finding the associated label element
+                    german_label = self.extract_german_field_label(field, primary_identifier)
+                    
+                    unfilled_fields.append({
+                        "name": primary_identifier,
+                        "type": "select",
+                        "label": german_label,
+                        "options": available_options,
+                        "required": field.get("required", False),
+                        "configured_value": configured_value,
+                        "reason": "Field is configured but no option is selected"
+                    })
+        
+        return unfilled_fields
+
+    def is_valid_field_name(self, field_name):
+        """Check if a field name looks like a valid HTML form field name (not option values)"""
+        if not field_name or not isinstance(field_name, str):
+            return False
+        
+        # Field names should not contain spaces or common German option values
+        invalid_patterns = [
+            ' ', '\t', '\n',  # Whitespace
+            'person', 'personen',  # Common option values
+            'ja', 'nein',  # Yes/No options
+            'herr', 'frau',  # Salutation options
+            'jahr', 'jahre',  # Duration options
+            '€', 'euro',  # Currency symbols
+            'monat', 'monate',  # Time units
+        ]
+        
+        field_name_lower = field_name.lower()
+        
+        # Check if field name contains invalid patterns
+        for pattern in invalid_patterns:
+            if pattern in field_name_lower:
+                return False
+        
+        # Field names should be primarily alphanumeric with possible underscores, dashes, or camelCase
+        # They should not be just numbers
+        if field_name.isdigit():
+            return False
+        
+        # Should contain at least one letter
+        if not any(c.isalpha() for c in field_name):
+            return False
+        
+        # Should not be too long (option values tend to be longer descriptive text)
+        if len(field_name) > 50:
+            return False
+            
+        return True
+
+    def extract_german_field_label(self, field, field_identifier):
+        """Extract the German label for a field by looking in the DOM"""
+        try:
+            # Get the select element using the field identifier
+            select_element = None
+            
+            # Try to find by name first
+            if field.get("name"):
+                try:
+                    select_element = self.driver.find_element(By.NAME, field.get("name"))
+                except:
+                    pass
+            
+            # Try to find by id if name didn't work
+            if not select_element and field.get("id"):
+                try:
+                    select_element = self.driver.find_element(By.ID, field.get("id"))
+                except:
+                    pass
+            
+            if not select_element:
+                return field.get("label", field_identifier)
+            
+            # Now try different strategies to find the German label
+            
+            # Strategy 1: Look for a label element associated with this field
+            try:
+                element_id = select_element.get_attribute('id')
+                if element_id:
+                    label = self.driver.find_element(By.XPATH, f"//label[@for='{element_id}']")
+                    label_text = label.text.strip()
+                    if label_text and not any(char.isdigit() for char in label_text):
+                        return label_text
+            except:
+                pass
+            
+            # Strategy 2: Look for text in the parent container
+            try:
+                parent = select_element.find_element(By.XPATH, "./..")
+                # Look for spans or divs with text that could be the label
+                potential_labels = parent.find_elements(By.XPATH, ".//span[@class] | .//div[@class]")
+                for label_elem in potential_labels:
+                    text = label_elem.text.strip()
+                    # Filter for meaningful German labels
+                    if (text and 
+                        len(text) > 2 and 
+                        len(text) < 50 and 
+                        not text.lower().startswith('wählen') and
+                        not text.lower().startswith('bitte') and
+                        not any(word in text.lower() for word in ['option', 'select', 'choose'])):
+                        return text
+            except:
+                pass
+            
+            # Strategy 3: Look for preceding sibling elements with text
+            try:
+                siblings = select_element.find_elements(By.XPATH, "./preceding-sibling::*")
+                for sibling in reversed(siblings[-3:]):  # Check last 3 siblings
+                    text = sibling.text.strip()
+                    if (text and 
+                        len(text) > 2 and 
+                        len(text) < 50 and
+                        ':' not in text and
+                        not text.lower().startswith('*')):
+                        return text
+            except:
+                pass
+            
+            # Strategy 4: Look in grandparent for section headings
+            try:
+                grandparent = select_element.find_element(By.XPATH, "./../..")
+                headings = grandparent.find_elements(By.XPATH, ".//h1 | .//h2 | .//h3 | .//h4 | .//strong")
+                for heading in headings:
+                    text = heading.text.strip()
+                    if (text and 
+                        len(text) > 2 and 
+                        len(text) < 30 and
+                        field_identifier.lower() in text.lower()):
+                        return text
+            except:
+                pass
+            
+            # Fallback: Use a mapping of common field names to German labels (consistent with web interface)
+            field_mapping = {
+                'hasPets': 'Haustiere',
+                'numberOfPersons': 'Haushaltsgröße (Anzahl Personen)',
+                'hasChildren': 'Kinder',
+                'income': 'Einkommen',
+                'occupation': 'Beruf',
+                'moveInDate': 'Einzugsdatum',
+                'title': 'Anrede',
+                'salutation': 'Anrede',
+                'firstName': 'Vorname',
+                'lastName': 'Nachname',
+                'email': 'E-Mail',
+                'phone': 'Telefon',
+                'message': 'Nachricht',
+                'contactTime': 'Kontaktzeit',
+                'viewingTime': 'Besichtigungszeit'
+            }
+            
+            if field_identifier in field_mapping:
+                return field_mapping[field_identifier]
+            
+            # Final fallback: return the original label or field identifier
+            return field.get("label", field_identifier)
+            
+        except Exception as e:
+            self.log(f"Error extracting German label for {field_identifier}: {e}", 'warning')
+            return field.get("label", field_identifier)
+
+    def ask_user_for_missing_fields(self, missing_fields):
+        """Check if missing fields should cause application failure"""
+        auto_apply = get_setting("auto_apply", False)
+        fast_mode = get_setting("fast_mode", False)
+        fail_on_missing_fields = get_setting("fail_on_missing_fields", True)  # Default to failing
+        
+        # Check if any missing fields are required/critical
+        required_missing = [f for f in missing_fields if f.get('required', False)]
+        critical_fields = [f for f in missing_fields if self.is_critical_field(f['name'])]
+        
+        # Always fail if there are required fields missing and fail_on_missing_fields is enabled
+        if fail_on_missing_fields and (required_missing or critical_fields):
+            if fast_mode:
+                print(f"❌ FAIL: {len(required_missing)} required + {len(critical_fields)} critical fields missing")
+            else:
+                print(f"\n❌ APPLICATION FAILED: Missing critical fields")
+                print("=" * 50)
+                if required_missing:
+                    print("Required fields missing from configuration:")
+                    for field in required_missing:
+                        print(f"   - {field['name']}: {field.get('label', 'Unknown')}")
+                if critical_fields:
+                    print("Critical fields missing from configuration:")  
+                    for field in critical_fields:
+                        print(f"   - {field['name']}: {field.get('label', 'Unknown')}")
+                print("Add these fields to your applications_db.json to enable applications.")
+            return False
+        
+        # For non-critical missing fields, use existing logic
         if auto_apply:
             if fast_mode:
-                print(f"⚡ AUTO: Proceeding with {len(missing_fields)} missing fields")
+                print(f"⚡ AUTO: Proceeding with {len(missing_fields)} non-critical missing fields")
             else:
-                print(f"\n🤖 AUTO-APPLY MODE: Proceeding despite {len(missing_fields)} missing fields")
+                print(f"\n🤖 AUTO-APPLY MODE: Proceeding despite {len(missing_fields)} non-critical missing fields")
                 for field in missing_fields:
                     field_name = field['name']
                     field_label = field.get('label', 'Unknown')
@@ -693,6 +1534,29 @@ class ImmoScoutWebManipulator:
                 return False
             else:
                 print("Please enter 'y' or 'n'")
+                
+    def is_critical_field(self, field_name):
+        """Determine if a field is critical for applications"""
+        critical_patterns = [
+            'haustiere',
+            'haushaltsgröße', 
+            'haushaltsgrosse',
+            'haushaltsgröße',
+            'einkommen',
+            'income',
+            'beruf',
+            'job',
+            'employment',
+            'schufa',
+            'credit',
+            'bürgschaft',
+            'guarantee',
+            'kaution',
+            'deposit'
+        ]
+        
+        field_lower = field_name.lower()
+        return any(pattern in field_lower for pattern in critical_patterns)
 
     def add_missing_field_to_database(self, field_info):
         """Automatically add a missing field to the general database with suggested value"""
@@ -861,8 +1725,8 @@ class ImmoScoutWebManipulator:
             print(f"PREMIUM DEBUG: Checkbox {i}: name='{field_name}', label='{repr(field_label)}'")
         
         try:
-            test_mode = self.applications_db.get("settings", {}).get("test_mode", True)
-            fast_mode = self.applications_db.get("settings", {}).get("fast_mode", False)
+            test_mode = get_setting("test_mode", True)
+            fast_mode = get_setting("fast_mode", False)
             
             # Check for premium package requirements before filling any fields
             premium_required = False
@@ -893,23 +1757,25 @@ class ImmoScoutWebManipulator:
             
             if premium_required:
                 # Save as failed application due to premium requirement
-                print(f"PREMIUM DEBUG: Saving failed application for {obid}")
+                self.log(f"💰 Premium package required for {obid}: {premium_details}", 'warning')
                 self.save_failed_application(
                     obid, 
                     f"Premium package required: {premium_details}", 
                     f"This listing requires a premium subscription: {premium_details}",
                     listing_data
                 )
-                print(f"PREMIUM FAILURE: Application failed for listing {obid} - Premium package required")
                 return False
             
-            print(f"📝 Filling application form for listing {obid}...")
+            self.log(f"📝 Filling application form for {obid}...")
             
             # Reduce delays in fast mode
             field_delay = 0.1 if fast_mode else 0.5
             
             # Fill input fields
-            for field in discovered_fields.get("fields", []):
+            field_count = len(discovered_fields.get("fields", []))
+            if field_count > 0:
+                self.log(f"📄 Filling {field_count} input fields...")
+            for i, field in enumerate(discovered_fields.get("fields", [])):
                 field_name = field.get("name")
                 if field_name:
                     value = self.get_field_value(field_name, "input")
@@ -939,6 +1805,9 @@ class ImmoScoutWebManipulator:
                             time.sleep(field_delay)
             
             # Fill dropdowns
+            dropdown_count = len(discovered_fields.get("dropdowns", []))
+            if dropdown_count > 0:
+                self.log(f"📋 Filling {dropdown_count} dropdown fields...")
             for field in discovered_fields.get("dropdowns", []):
                 field_name = field.get("name")
                 if field_name:
@@ -947,40 +1816,89 @@ class ImmoScoutWebManipulator:
                         try:
                             select_element = self.driver.find_element(By.NAME, field_name)
                             select = Select(select_element)
-                            select.select_by_value(value)
-                            if fast_mode:
-                                print(f"   ✅ {field_name}: {value}")
+                            
+                            # Verify the option exists before selecting
+                            available_values = [opt.get_attribute('value') for opt in select.options]
+                            if value in available_values:
+                                select.select_by_value(value)
+                                if fast_mode:
+                                    print(f"   ✅ {field_name}: {value}")
+                                else:
+                                    print(f"   ✅ Selected {field_name}: {value}")
                             else:
-                                print(f"   ✅ Selected {field_name}: {value}")
-                        except:
+                                self.log(f"   ⚠️ Value '{value}' not found in {field_name} options: {available_values}", 'warning')
+                                if not fast_mode:
+                                    print(f"   ⚠️ Value '{value}' not available for {field_name}")
+                        except Exception as e:
+                            self.log(f"   ❌ Failed to select {field_name}: {e}", 'error')
                             if not fast_mode:
-                                print(f"   ⚠️ Could not select {field_name}")
-                        
+                                print(f"   ⚠️ Could not select {field_name}: {e}")
+                    else:
+                        # No configured value for this field
                         if not fast_mode:
-                            time.sleep(field_delay)
+                            self.log(f"   ℹ️ No configured value for dropdown {field_name}", 'info')
+                        
+                    if not fast_mode:
+                        time.sleep(field_delay)
             
             # Fill text areas (message)
+            textarea_count = len(discovered_fields.get("text_areas", []))
+            if textarea_count > 0:
+                self.log(f"💬 Processing {textarea_count} message field(s)...")
             for field in discovered_fields.get("text_areas", []):
                 field_name = field.get("name")
                 if field_name == "message":
-                    value = self.get_field_value(field_name, "textarea")
-                    if value:
+                    # Get message template from config or database
+                    message_template = config_manager.get_setting('application_text', {}).get('message', '')
+                    if not message_template:
+                        # Fallback to database
+                        general_fields = self.applications_db.get("general_form_fields", {}).get("common_fields", {})
+                        if 'message' in general_fields:
+                            message_template = general_fields['message'].get('value', '')
+                        elif self.applications_db.get("general_form_fields", {}).get("text_areas"):
+                            for text_area in self.applications_db["general_form_fields"]["text_areas"]:
+                                if text_area.get('name') == 'message' and text_area.get('value'):
+                                    message_template = text_area['value']
+                                    break
+                    
+                    if message_template and message_template.strip():
+                        # Apply text substitution if template contains variables
+                        if '{salutation}' in message_template or '{street}' in message_template:
+                            self.log(f"🔄 Applying text substitution...")
+                            substituted_text, success, error_msg = self.substitute_application_text(message_template, listing_data)
+                            if not success:
+                                # Save as failed application due to substitution failure
+                                self.log(f"❌ Text substitution failed: {error_msg}", 'error')
+                                self.save_failed_application(
+                                    obid, 
+                                    f"Text substitution failed: {error_msg}", 
+                                    f"Could not substitute variables in application text: {error_msg}",
+                                    listing_data
+                                )
+                                return False
+                            value = substituted_text
+                        else:
+                            value = message_template
+                        
                         try:
                             element = self.driver.find_element(By.NAME, field_name)
                             element.clear()
                             element.send_keys(value)
-                            print(f"   ✅ Message filled")
+                            self.log(f"✅ Application message filled")
                         except:
                             try:
                                 element = self.driver.find_element(By.ID, field.get("id", ""))
                                 element.clear()
                                 element.send_keys(value)
-                                print(f"   ✅ Message filled (ID)")
+                                self.log(f"✅ Application message filled (via ID)")
                             except:
                                 if not fast_mode:
-                                    print(f"   ⚠️ Could not fill message field")
+                                    self.log(f"⚠️ Could not fill message field", 'warning')
             
             # Handle checkboxes
+            checkbox_count = len(discovered_fields.get("checkboxes", []))
+            if checkbox_count > 0:
+                self.log(f"☑️ Processing {checkbox_count} checkbox field(s)...")
             for field in discovered_fields.get("checkboxes", []):
                 field_name = field.get("name")
                 if field_name:
@@ -998,31 +1916,31 @@ class ImmoScoutWebManipulator:
                             print(f"   ⚠️ Could not handle checkbox {field_name}")
             
             if test_mode:
-                print(f"🧪 TEST MODE: Application filled but NOT submitted for listing {obid}")
-                print("   In production mode, this would submit the application.")
+                self.log(f"🧪 TEST MODE: Form filled but NOT submitted for {obid}")
                 return True
             else:
                 # In production mode, actually submit
+                self.log(f"📤 Submitting application for {obid}...")
                 try:
                     submit_button = self.driver.find_element(By.XPATH, "//button[@type='submit' or contains(text(), 'Senden') or contains(text(), 'Abschicken')]")
                     submit_button.click()
-                    print(f"✅ PRODUCTION MODE: Application submitted for listing {obid}")
+                    self.log(f"✅ Application submitted successfully for {obid}")
                     # Reduced delay in fast mode
                     submit_delay = 1 if fast_mode else 2
                     time.sleep(submit_delay)
                     return True
                 except:
-                    print(f"❌ Could not find submit button for listing {obid}")
+                    self.log(f"❌ Could not find submit button for {obid}", 'error')
                     return False
                     
         except Exception as e:
-            print(f"❌ Error filling application form for listing {obid}: {e}")
+            self.log(f"❌ Error filling application form for {obid}: {e}", 'error')
             return False
 
     def discover_application_fields(self, obid):
         """Open application dialog and discover required fields"""
         try:
-            fast_mode = self.applications_db.get("settings", {}).get("fast_mode", False)
+            fast_mode = get_setting("fast_mode", False)
             
             # Navigate to listing detail page
             detail_url = f"https://www.immobilienscout24.de/expose/{obid}"
@@ -1457,19 +2375,22 @@ class ImmoScoutWebManipulator:
             try:
                 contact_selectors = [
                     ".//div[@data-qa='contactName']",
-                    ".//*[contains(@class, 'contact') and contains(text(), 'Herr')]",
-                    ".//*[contains(@class, 'contact') and contains(text(), 'Frau')]",
-                    ".//*[contains(text(), 'Herr ')]",
-                    ".//*[contains(text(), 'Frau ')]"
+                    ".//*[contains(@class, 'contact')]//text()[contains(., 'Herr') or contains(., 'Frau')]",
+                    ".//*[contains(text(), 'Herr')]",
+                    ".//*[contains(text(), 'Frau')]",
+                    ".//div[contains(@class, 'agent') or contains(@class, 'broker')]//text()"
                 ]
                 for selector in contact_selectors:
                     try:
-                        contact_element = card.find_element(By.XPATH, selector)
-                        contact_text = contact_element.text.strip()
-                        # Only save if it starts with "Herr " or "Frau " (indicating a person, not a company)
-                        if contact_text.startswith('Herr ') or contact_text.startswith('Frau '):
-                            listing_data['contact_name'] = contact_text
-                            contact_found_on_card = True
+                        contact_elements = card.find_elements(By.XPATH, selector)
+                        for contact_element in contact_elements:
+                            contact_text = contact_element.text.strip()
+                            # Accept any non-empty contact text that's not just a company name
+                            if contact_text and len(contact_text) > 2 and not contact_text.lower().startswith('immobilien'):
+                                listing_data['contact_name'] = contact_text
+                                contact_found_on_card = True
+                                break
+                        if contact_found_on_card:
                             break
                     except:
                         continue
@@ -1495,14 +2416,14 @@ class ImmoScoutWebManipulator:
     def extract_contact_and_apply(self, obid, listing_data=None):
         """Extract contact information and handle application in single page visit"""
         try:
-            fast_mode = self.applications_db.get("settings", {}).get("fast_mode", False)
+            fast_mode = config_manager.get_setting('fast_mode')
             
             # Check if already applied
             if self.is_already_applied(obid):
                 if fast_mode:
-                    print(f"✅ Already applied to {obid}")
+                    self.log(f"✅ Already applied to {obid}")
                 else:
-                    print(f"✅ Already applied to listing {obid}, skipping...")
+                    self.log(f"✅ Already applied to {obid}, skipping...")
                 return 'Already Applied'
             
             # Construct the detail page URL
@@ -1512,34 +2433,59 @@ class ImmoScoutWebManipulator:
             current_url = self.driver.current_url
             
             # Visit detail page with optimized wait time
+            self.log(f"🔍 Opening listing details: {obid}")
             self.driver.get(detail_url)
             wait_time = 1.5 if fast_mode else 3
             time.sleep(wait_time)
             
             # Download listing page if enabled
-            if self.applications_db.get("settings", {}).get("download_listings", True):
+            if get_setting("download_listings", True):
                 self.download_listing_page(obid)
             
             # Extract contact name from detail page
+            self.log(f"📞 Extracting contact information...")
             contact_name = 'N/A'
             try:
+                # Try the main contact name element first
                 contact_element = self.driver.find_element(By.XPATH, "//div[@data-qa='contactName']")
                 contact_text = contact_element.text.strip()
-                if contact_text.startswith('Herr ') or contact_text.startswith('Frau '):
+                if contact_text and len(contact_text) > 2:
                     contact_name = contact_text
             except:
                 # Try alternative selectors on detail page
                 try:
-                    contact_elements = self.driver.find_elements(By.XPATH, "//*[contains(text(), 'Herr ') or contains(text(), 'Frau ')]")
-                    for elem in contact_elements:
-                        contact_text = elem.text.strip()
-                        if contact_text.startswith('Herr ') or contact_text.startswith('Frau '):
-                            contact_name = contact_text
-                            break
+                    contact_selectors = [
+                        "//div[contains(@class, 'agent') or contains(@class, 'broker')]//text()[contains(., 'Herr') or contains(., 'Frau')]",
+                        "//*[contains(@class, 'contact')]",
+                        "//*[contains(text(), 'Herr')]",
+                        "//*[contains(text(), 'Frau')]",
+                        "//div[@data-testid='contact-person-name']",
+                        "//div[@class*='ContactBox']//div[contains(@class, 'name')]"
+                    ]
+                    
+                    for selector in contact_selectors:
+                        try:
+                            contact_elements = self.driver.find_elements(By.XPATH, selector)
+                            for elem in contact_elements:
+                                contact_text = elem.text.strip()
+                                if contact_text and len(contact_text) > 2 and not contact_text.lower().startswith('immobilien'):
+                                    contact_name = contact_text
+                                    break
+                            if contact_name != 'N/A':
+                                break
+                        except:
+                            continue
                 except:
                     pass
             
+            self.log(f"� Contact found: {contact_name}")
+            
+            # Update listing_data with extracted contact
+            if listing_data:
+                listing_data['contact_name'] = contact_name
+            
             # Now handle application form
+            self.log(f"📝 Looking for message button...")
             try:
                 # Look for the specific "Nachricht" button
                 message_button = None
@@ -1554,7 +2500,7 @@ class ImmoScoutWebManipulator:
                     try:
                         message_button = self.driver.find_element(By.XPATH, selector)
                         if message_button.is_displayed() and message_button.is_enabled():
-                            print(f"✅ Found Nachricht button for {obid}")
+                            self.log(f"✅ Found message button")
                             break
                     except:
                         continue
@@ -1592,7 +2538,7 @@ class ImmoScoutWebManipulator:
                             print(f"   - {field['name']} ({field['type']}): {field['label']}")
                         
                         # Automatically add missing fields to database with suggested values
-                        auto_add_fields = self.applications_db.get("settings", {}).get("auto_add_fields", True)
+                        auto_add_fields = config_manager.get_setting('auto_add_fields')
                         if auto_add_fields:
                             print("🤖 Auto-adding missing fields to database...")
                             fields_added = 0
@@ -1627,29 +2573,97 @@ class ImmoScoutWebManipulator:
                             success = self.fill_and_submit_application(obid, discovered_fields, listing_data)
                             if success:
                                 self.mark_as_applied(obid, discovered_fields, listing_data)
+                                self.log(f"✅ Successfully applied to {obid}")
+                                # Send success notification
+                                test_mode = config_manager.get_setting('test_mode')
+                                self.notify_new_application(obid, listing_title, success=True, test_mode=test_mode)
+                            else:
+                                self.log(f"❌ Failed to apply to {obid}", 'error')
+                                # Send failure notification
+                                self.notify_new_application(obid, listing_title, success=False)
+                        else:
+                            # Interactive mode: Request missing field values from user via Telegram
+                            self.log(f"📋 Requesting missing field values for {obid} via Telegram...", 'info')
+                            request_sent = False
+                            
+                            for field in missing_fields:
+                                # Request each missing field value from user
+                                success = self.request_missing_field_value(obid, field, listing_data)
+                                if success:
+                                    request_sent = True
+                                    self.log(f"📤 Telegram request sent for field: {field['name']}", 'info')
+                                else:
+                                    self.log(f"❌ Failed to send Telegram request for field: {field['name']}", 'warning')
+                            
+                            if request_sent:
+                                self.log(f"⏳ Application for {obid} pending user response for {len(missing_fields)} field(s)", 'info')
+                            else:
+                                # Fallback to original failure handling if Telegram requests fail
+                                missing_field_names = [f"{f['name']} ({f['type']})" for f in missing_fields]
+                                failure_reason = f"Missing {len(missing_fields)} critical field(s): {', '.join(missing_field_names[:3])}"
+                                if len(missing_fields) > 3:
+                                    failure_reason += f" and {len(missing_fields) - 3} more"
+                                
+                                error_message = "Application failed due to missing required fields and Telegram request failure:\n"
+                                for field in missing_fields:
+                                    required_text = " (REQUIRED)" if field.get('required', False) else ""
+                                    error_message += f"• {field['name']}{required_text}: {field.get('label', 'Unknown')}\n"
+                                error_message += "Add these fields to applications_db.json to enable applications."
+                                
+                                self.save_failed_application(obid, failure_reason, error_message, listing_data)
+                                self.log(f"❌ Application failed for {obid}: Missing critical fields and Telegram unavailable", 'warning')
+                    else:
+                        # Check for unfilled configured fields before proceeding
+                        unfilled_fields = self.check_unfilled_configured_fields(discovered_fields)
+                        
+                        if unfilled_fields:
+                            # Treat unfilled fields like missing fields - request via Telegram
+                            self.log(f"⚠️ Found {len(unfilled_fields)} unfilled configured field(s) for {obid}", 'warning')
+                            for field in unfilled_fields:
+                                self.log(f"   - {field['name']} ({field['type']}): needs selection", 'warning')
+                            
+                            # Interactive mode: Request unfilled field values from user via Telegram
+                            self.log(f"📋 Requesting unfilled field values for {obid} via Telegram...", 'info')
+                            request_sent = False
+                            
+                            for field in unfilled_fields:
+                                # Request each unfilled field value from user
+                                success = self.request_missing_field_value(obid, field, listing_data)
+                                if success:
+                                    request_sent = True
+                                    self.log(f"📤 Telegram request sent for unfilled field: {field['name']}", 'info')
+                                else:
+                                    self.log(f"❌ Failed to send Telegram request for unfilled field: {field['name']}", 'warning')
+                            
+                            if request_sent:
+                                self.log(f"⏳ Application for {obid} pending user response for {len(unfilled_fields)} unfilled field(s)", 'info')
+                            else:
+                                # Fallback to original failure handling if Telegram requests fail
+                                unfilled_field_names = [f"{f['name']} ({f['type']})" for f in unfilled_fields]
+                                failure_reason = f"Unfilled {len(unfilled_fields)} configured field(s): {', '.join(unfilled_field_names[:3])}"
+                                if len(unfilled_fields) > 3:
+                                    failure_reason += f" and {len(unfilled_fields) - 3} more"
+                                
+                                error_message = "Application failed due to unfilled configured fields and Telegram request failure:\n"
+                                for field in unfilled_fields:
+                                    error_message += f"• {field['name']}: needs proper selection instead of 'Not selected'\n"
+                                error_message += "Update these fields in applications_db.json or provide values via Telegram."
+                                
+                                self.save_failed_application(obid, failure_reason, error_message, listing_data)
+                                self.log(f"❌ Application failed for {obid}: Unfilled configured fields and Telegram unavailable", 'warning')
+                        else:
+                            # All required fields available and filled, proceed with application
+                            success = self.fill_and_submit_application(obid, discovered_fields, listing_data)
+                            if success:
+                                self.mark_as_applied(obid, discovered_fields, listing_data)
                                 print(f"✅ Successfully applied to listing {obid}")
                                 # Send success notification
-                                test_mode = self.applications_db.get("settings", {}).get("test_mode", True)
+                                test_mode = config_manager.get_setting('test_mode')
                                 self.notify_new_application(obid, listing_title, success=True, test_mode=test_mode)
                             else:
                                 print(f"❌ Failed to apply to listing {obid}")
                                 # Send failure notification
                                 self.notify_new_application(obid, listing_title, success=False)
-                        else:
-                            print(f"⏭️ Skipping application for listing {obid}")
-                    else:
-                        # All required fields available, proceed with application
-                        success = self.fill_and_submit_application(obid, discovered_fields, listing_data)
-                        if success:
-                            self.mark_as_applied(obid, discovered_fields, listing_data)
-                            print(f"✅ Successfully applied to listing {obid}")
-                            # Send success notification
-                            test_mode = self.applications_db.get("settings", {}).get("test_mode", True)
-                            self.notify_new_application(obid, listing_title, success=True, test_mode=test_mode)
-                        else:
-                            print(f"❌ Failed to apply to listing {obid}")
-                            # Send failure notification
-                            self.notify_new_application(obid, listing_title, success=False)
                     
                     # Try to close the dialog
                     try:
@@ -1800,20 +2814,20 @@ class ImmoScoutWebManipulator:
         
         try:
             scraping_logger.debug("Navigating to saved searches page")
+            self.log("📍 Navigating to ImmoScout24 saved searches...")
             self.driver.get("https://www.immobilienscout24.de/savedsearch/myscout/manage/")
             time.sleep(4)
             
             buttons = self.driver.find_elements(By.XPATH, "//button[contains(@data-testid, 'savedsearch') and @data-href]")
             scraping_logger.info(f"Found {len(buttons)} saved search buttons")
-            print(f"Found {len(buttons)} savedsearch buttons.")
+            self.log(f"🔍 Found {len(buttons)} saved searches to process")
             
             if not buttons:
-                print("No saved search buttons found. Make sure you have saved searches configured.")
+                self.log("❌ No saved search buttons found. Make sure you have saved searches configured.", 'warning')
                 return
             
             # Also find the saved search name elements
             name_elements = self.driver.find_elements(By.XPATH, "//div[@data-testid='saved-search-actions']")
-            print(f"Found {len(name_elements)} saved search name elements.")
             
             # Collect all button data and corresponding names
             button_data = []
@@ -1844,25 +2858,21 @@ class ImmoScoutWebManipulator:
                     print(f"Error collecting button data: {e}")
                     continue
             
-            print(f"Successfully collected data for {len(button_data)} saved searches.")
+            self.log(f"📋 Successfully collected {len(button_data)} saved searches for processing")
             
             # Now process each saved search
             for btn_index, btn_data in enumerate(button_data):
                 try:
                     saved_search_name = btn_data["saved_search_name"]
                     scraping_logger.info(f"Processing saved search {btn_index + 1}/{len(button_data)}: '{saved_search_name}'")
-                    print(f"\n--- Processing saved search {btn_index + 1}/{len(button_data)}: '{saved_search_name}' ---")
-                    print("data-testid:", btn_data["testid"])
-                    print("data-href:", btn_data["href"])
-                    print("button text:", btn_data["button_text"])
-                    print("saved search name:", saved_search_name)
+                    self.log(f"🎯 Processing saved search {btn_index + 1}/{len(button_data)}: '{saved_search_name}'")
                     
                     url = "https://www.immobilienscout24.de" + btn_data["href"]
                     self.driver.get(url)
                     time.sleep(4)  # Wait for page to load
                     
                     # Scroll down to ensure all listings are loaded (lazy loading)
-                    print("Scrolling to load all listings...")
+                    self.log("📜 Scrolling to load all listings...")
                     self.driver.execute_script("window.scrollTo(0, document.body.scrollHeight);")
                     time.sleep(2)
                     self.driver.execute_script("window.scrollTo(0, document.body.scrollHeight);")
@@ -1890,19 +2900,10 @@ class ImmoScoutWebManipulator:
                                     listing_cards.append(card)
                                     existing_obids.add(obid)
                     
-                    print(f"Found {len(listing_cards)} total listing cards using all selectors.")
+                    self.log(f"🏠 Found {len(listing_cards)} listings in '{saved_search_name}'")
 
                     if not listing_cards:
-                        print("No listing cards found with any selector. Checking page source...")
-                        # Debug: check what's actually on the page
-                        page_source = self.driver.page_source
-                        if "data-obid" in page_source:
-                            print("Page contains data-obid attributes, but elements not found by selectors")
-                            # Try to find by text content
-                            potential_cards = self.driver.find_elements(By.XPATH, "//*[contains(@class, 'listing') or contains(@class, 'card')]")
-                            print(f"Found {len(potential_cards)} potential card elements")
-                        else:
-                            print("Page does not contain data-obid attributes")
+                        self.log(f"❌ No listings found in '{saved_search_name}'", 'warning')
                         continue
                     
                     # Check for pagination and process all pages
@@ -1911,7 +2912,7 @@ class ImmoScoutWebManipulator:
                     
                     while True:
                         scraping_logger.info(f"Processing page {page_number} for saved search '{saved_search_name}' - found {len(listing_cards)} listings")
-                        print(f"\n--- Processing page {page_number} ---")
+                        self.log(f"📄 Processing page {page_number} - {len(listing_cards)} listings")
                         
                         # Process current page listings
                         try:
@@ -1985,12 +2986,13 @@ class ImmoScoutWebManipulator:
         main_window = self.driver.current_window_handle
         
         # First pass: Extract basic data (title, address, price, rooms, sqm) from cards
+        self.log(f"📋 Extracting basic info from {len(listing_cards)} listings...")
         basic_listings = []
         for i, card in enumerate(listing_cards):
             try:
                 obid = card.get_attribute("data-obid")
                 if obid:
-                    print(f"Processing listing {i+1}/{len(listing_cards)} with data-obid: {obid}")
+                    self.log(f"🔍 Processing listing {i+1}/{len(listing_cards)}: {obid}")
                     
                     # Extract basic details from the card
                     listing_data = self.extract_listing_details_from_card(card, obid, saved_search_name)
@@ -1998,35 +3000,124 @@ class ImmoScoutWebManipulator:
                     processed_count += 1
                     
             except Exception as e:
-                print(f"Error processing listing {i+1}: {e}")
+                self.log(f"❌ Error processing listing {i+1}: {e}", 'error')
         
         # Second pass: Extract contact information and process applications
-        print(f"\n🎯 Processing contact information and applications for {len(basic_listings)} listings...")
+        self.log(f"🎯 Processing contact and applications for {len(basic_listings)} listings...")
         
         for i, listing in enumerate(basic_listings):
             if listing['contact_name'] == 'N/A':
-                print(f"\nProcessing {i+1}/{len(basic_listings)}: {listing['obid']}")
+                self.log(f"📞 Getting contact info {i+1}/{len(basic_listings)}: {listing['obid']}")
                 contact_name = self.extract_contact_and_apply(listing['obid'], listing)
                 listing['contact_name'] = contact_name
             else:
                 # Still check if we should apply even if contact was found on card
                 if not self.is_already_applied(listing['obid']):
-                    print(f"\nProcessing application for {i+1}/{len(basic_listings)}: {listing['obid']}")
+                    self.log(f"📝 Submitting application {i+1}/{len(basic_listings)}: {listing['obid']}")
                     self.extract_contact_and_apply(listing['obid'], listing)
             
             # Add to collected listings
             self.collected_listings.append(listing)
         
         scraping_logger.info(f"Completed processing {processed_count} listings on page for '{saved_search_name}'")
-        print(f"Completed processing {processed_count} listings on this page")
+        self.log(f"✅ Completed processing {processed_count} listings from this page")
         return processed_count
         
+    def process_retry_requests(self):
+        """Process applications that have been flagged for retry"""
+        try:
+            failed_db_path = "failed_applications_db.json"
+            if not os.path.exists(failed_db_path):
+                return
+            
+            with open(failed_db_path, 'r', encoding='utf-8') as f:
+                failed_db = json.load(f)
+            
+            applications = failed_db.get('applications', {})
+            retry_requests = {
+                obid: app_data for obid, app_data in applications.items() 
+                if app_data.get('retry_requested', False) and app_data.get('retry_status') == 'pending'
+            }
+            
+            if not retry_requests:
+                return
+                
+            self.log(f"Found {len(retry_requests)} applications flagged for retry", 'info')
+            print(f"🔄 Processing {len(retry_requests)} retry requests...")
+            
+            for obid, app_data in retry_requests.items():
+                try:
+                    self.log(f"Processing retry request for {obid}", 'info')
+                    listing_data = app_data.get('listing_details', {})
+                    title = listing_data.get('title', 'Unknown listing')
+                    
+                    print(f"🔄 Retrying application for: {title} (ID: {obid})")
+                    
+                    # Mark as processing
+                    app_data['retry_status'] = 'processing'
+                    app_data['retry_attempt_date'] = datetime.now().isoformat()
+                    
+                    # Save the processing status
+                    with open(failed_db_path, 'w', encoding='utf-8') as f:
+                        json.dump(failed_db, f, indent=2, ensure_ascii=False)
+                    
+                    # Attempt to retry the application
+                    success = self.apply_to_single_listing(obid, listing_data)
+                    
+                    if success:
+                        # Success - remove from failed applications
+                        self.log(f"Successfully retried application for {obid}", 'info')
+                        print(f"✅ Successfully retried application for {obid}")
+                        
+                        # Remove from failed applications
+                        del failed_db['applications'][obid]
+                        
+                        # Send success notification
+                        success_message = f"✅ RETRY SUCCESS!\n\n📍 {title}\n💰 {listing_data.get('price', 'N/A')}\n📍 {listing_data.get('address', 'N/A')}\n\n🔄 Application retry was successful!"
+                        self.send_telegram_message(success_message)
+                        
+                    else:
+                        # Failed again - update status but keep in failed applications
+                        self.log(f"Retry failed for application {obid}", 'warning')
+                        print(f"❌ Retry failed for application {obid}")
+                        
+                        app_data['retry_status'] = 'failed'
+                        app_data['retry_requested'] = False  # Clear the retry flag
+                        app_data['last_retry_attempt'] = datetime.now().isoformat()
+                        
+                        # Update failure reason
+                        app_data['failure_reason'] = f"Retry failed: {app_data.get('failure_reason', 'Unknown error')}"
+                        
+                except Exception as e:
+                    self.log(f"Error processing retry for {obid}: {e}", 'error')
+                    print(f"❌ Error retrying {obid}: {e}")
+                    
+                    # Mark retry as failed
+                    app_data['retry_status'] = 'error'
+                    app_data['retry_requested'] = False
+                    app_data['retry_error'] = str(e)
+                    app_data['last_retry_attempt'] = datetime.now().isoformat()
+            
+            # Save the updated database
+            failed_db['last_updated'] = datetime.now().isoformat()
+            with open(failed_db_path, 'w', encoding='utf-8') as f:
+                json.dump(failed_db, f, indent=2, ensure_ascii=False)
+                
+            self.log(f"Completed processing {len(retry_requests)} retry requests", 'info')
+            
+        except Exception as e:
+            self.log(f"Error processing retry requests: {e}", 'error')
+            print(f"❌ Error processing retry requests: {e}")
+
     def run_continuous_monitoring(self):
         """Run continuous monitoring for new listings"""
         main_logger.info("Starting continuous monitoring system")
         
-        check_interval = self.applications_db.get("settings", {}).get("check_interval_minutes", 30)
-        fast_mode = self.applications_db.get("settings", {}).get("fast_mode", False)
+        # Start Telegram bot listener for interactive field requests
+        self.start_telegram_bot_listener()
+        
+        check_interval = get_setting("check_interval_minutes", 30)
+        fast_mode = get_setting("fast_mode", False)
         test_mode = self.applications_db.get('settings', {}).get('test_mode', True)
         
         main_logger.info(f"Monitoring configuration: interval={check_interval}min, fast_mode={fast_mode}, test_mode={test_mode}")
@@ -2071,6 +3162,9 @@ class ImmoScoutWebManipulator:
                         log_to_web('INFO', "Checking for new listings...")
                     
                     self.find_savedsearch_buttons()
+                    
+                    # Process any flagged retry requests before handling new listings
+                    self.process_retry_requests()
                     
                     # Count new listings found this cycle
                     new_listings = [listing for listing in self.collected_listings 
@@ -2166,7 +3260,7 @@ class ImmoScoutWebManipulator:
             print(f"   Auto-added fields: {auto_added_fields}")
             print(f"   Manual fields: {total_fields - auto_added_fields}")
             
-            auto_add_enabled = self.applications_db.get("settings", {}).get("auto_add_fields", True)
+            auto_add_enabled = config_manager.get_setting('auto_add_fields')
             print(f"   Auto-add setting: {'ON' if auto_add_enabled else 'OFF'}")
             
             print(f"\nOptions:")
@@ -2333,7 +3427,7 @@ class ImmoScoutWebManipulator:
 
     def toggle_auto_add_fields(self):
         """Toggle the auto-add fields setting"""
-        current = self.applications_db.get("settings", {}).get("auto_add_fields", True)
+        current = config_manager.get_setting('auto_add_fields')
         new_setting = not current
         
         self.applications_db.setdefault("settings", {})["auto_add_fields"] = new_setting
@@ -2366,6 +3460,159 @@ class ImmoScoutWebManipulator:
             print(f"✅ Cleaned {len(auto_added_fields)} auto-added fields!")
         else:
             print("❌ Cleaning cancelled")
+
+    def get_saved_form_analysis(self, obid):
+        """Get cached form analysis for a specific listing"""
+        try:
+            # Check if we have cached form analysis for this obid
+            if hasattr(self, 'config') and 'discovered_fields' in self.config:
+                return self.config['discovered_fields'].get(obid)
+            
+            # If no cache, return None so caller can try fresh analysis
+            return None
+            
+        except Exception as e:
+            self.log(f"Error getting saved form analysis for {obid}: {e}", 'error')
+            return None
+    
+    def get_fresh_form_analysis(self, obid):
+        """Get fresh form analysis by navigating to the listing and opening the application form"""
+        try:
+            self.log(f"Getting fresh form analysis for {obid}...", 'info')
+            
+            # Navigate to the listing
+            listing_url = f"https://www.immobilienscout24.de/expose/{obid}"
+            self.driver.get(listing_url)
+            time.sleep(3)
+            
+            # Try to find and click the application button to open the form
+            nachricht_selectors = [
+                "//button[contains(text(), 'Nachricht schreiben')]",
+                "//button[contains(text(), 'Kontakt aufnehmen')]",
+                "//button[contains(@class, 'contact-button')]",
+                "//a[contains(text(), 'Nachricht schreiben')]",
+                "//a[contains(text(), 'Kontakt aufnehmen')]"
+            ]
+            
+            nachricht_button = None
+            for selector in nachricht_selectors:
+                try:
+                    nachricht_button = self.driver.find_element(By.XPATH, selector)
+                    if nachricht_button.is_displayed():
+                        break
+                except:
+                    continue
+            
+            if not nachricht_button:
+                self.log(f"❌ No contact button found for {obid}, cannot analyze form", 'warning')
+                return None
+            
+            # Click the button to open the form
+            nachricht_button.click()
+            time.sleep(3)
+            
+            # Now analyze the form fields
+            discovered_fields = self.analyze_form_fields(obid)
+            
+            # Close the form dialog
+            try:
+                close_selectors = [
+                    "//button[contains(@class, 'close')]",
+                    "//button[contains(text(), 'Schließen')]",
+                    "//button[contains(text(), 'Abbrechen')]",
+                    "//*[@aria-label='Close' or @aria-label='Schließen']",
+                    "//button[contains(@class, 'modal-close')]"
+                ]
+                for selector in close_selectors:
+                    try:
+                        close_button = self.driver.find_element(By.XPATH, selector)
+                        if close_button.is_displayed():
+                            close_button.click()
+                            break
+                    except:
+                        continue
+                else:
+                    # Press ESC if no close button found
+                    self.driver.find_element(By.TAG_NAME, "body").send_keys(Keys.ESCAPE)
+            except:
+                pass
+            
+            return discovered_fields
+            
+        except Exception as e:
+            self.log(f"Error getting fresh form analysis for {obid}: {e}", 'error')
+            return None
+    
+    def apply_to_single_listing(self, obid, listing_data=None):
+        """Apply to a single listing by obid"""
+        try:
+            self.log(f"Attempting to apply to single listing {obid}", 'info')
+            
+            # Navigate to the listing
+            listing_url = f"https://www.immobilienscout24.de/expose/{obid}"
+            self.driver.get(listing_url)
+            time.sleep(3)
+            
+            # Try to find and click the application button
+            nachricht_selectors = [
+                "//button[contains(text(), 'Nachricht schreiben')]",
+                "//button[contains(text(), 'Kontakt aufnehmen')]",
+                "//button[contains(@class, 'contact-button')]",
+                "//a[contains(text(), 'Nachricht schreiben')]",
+                "//a[contains(text(), 'Kontakt aufnehmen')]"
+            ]
+            
+            nachricht_button = None
+            for selector in nachricht_selectors:
+                try:
+                    nachricht_button = self.driver.find_element(By.XPATH, selector)
+                    if nachricht_button.is_displayed():
+                        break
+                except:
+                    continue
+            
+            if not nachricht_button:
+                self.log(f"❌ No contact button found for {obid}", 'error')
+                return False
+            
+            # Click the button to open the form
+            nachricht_button.click()
+            time.sleep(2)
+            
+            # Analyze and fill the form
+            discovered_fields = self.analyze_form_fields(obid)
+            
+            # Check for missing and unfilled fields
+            missing_fields = self.check_missing_fields(discovered_fields)
+            unfilled_fields = self.check_unfilled_configured_fields(discovered_fields)
+            
+            if missing_fields or unfilled_fields:
+                all_problematic_fields = missing_fields + unfilled_fields
+                self.log(f"❌ Still has problematic fields for {obid}: {len(all_problematic_fields)}", 'error')
+                
+                # Save as failed application again
+                failure_reason = f"Still missing/unfilled {len(all_problematic_fields)} field(s) after update"
+                error_message = "Fields still need configuration:\n"
+                for field in all_problematic_fields:
+                    error_message += f"• {field['name']} ({field['type']}): {field.get('reason', 'needs value')}\n"
+                
+                self.save_failed_application(obid, failure_reason, error_message, listing_data or {})
+                return False
+            
+            # Fill and submit the application
+            success = self.fill_and_submit_application(obid, discovered_fields, listing_data or {})
+            
+            if success:
+                self.mark_as_applied(obid, discovered_fields, listing_data or {})
+                self.log(f"✅ Successfully applied to {obid} on retry", 'info')
+                return True
+            else:
+                self.log(f"❌ Failed to submit application for {obid}", 'error')
+                return False
+                
+        except Exception as e:
+            self.log(f"Error applying to single listing {obid}: {e}", 'error')
+            return False
 
     def close(self):
         self.driver.quit()

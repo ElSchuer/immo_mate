@@ -354,43 +354,67 @@ Choose from the interactive menu:
 
 ## Configuration File Structure
 
-### applications_db.json
+ImmoMate now uses a dedicated `config.json` file for all system settings, separate from the applications database. This provides better organization and prevents accidental data loss.
+
+### config.json
 
 ```json
 {
   "settings": {
-    "test_mode": true,
-    "check_interval_minutes": 2,
-    "auto_apply": true,
-    "fast_mode": true,
-    "auto_start": true,
     "auto_add_fields": true,
+    "auto_apply": true,
+    "auto_start": true,
+    "check_interval_minutes": 2,
+    "download_listings": true,
+    "fast_mode": true,
     "telegram": {
-      "enabled": true,
       "bot_token": "YOUR_BOT_TOKEN",
       "chat_id": "YOUR_CHAT_ID",
+      "enabled": true,
+      "notify_errors": true,
       "notify_missing_fields": true,
-      "notify_new_applications": true,
-      "notify_errors": true
-    }
-  },
-  "general_form_fields": {
-    "common_fields": {
-      "firstName": {
-        "type": "input",
-        "value": "Your Name",
-        "required": true
-      },
-      "emailAddress": {
-        "type": "input", 
-        "value": "your.email@example.com",
-        "required": true
-      }
-      // ... more fields
-    }
+      "notify_new_applications": true
+    },
+    "test_mode": true
   }
 }
 ```
+
+### applications_db.json (Legacy)
+
+If you have an existing `applications_db.json` with settings, ImmoMate will automatically migrate them to `config.json` on first run. You can also run the migration manually:
+
+```bash
+python migrate_config.py
+```
+
+The `applications_db.json` file now only contains:
+- Applied listings data
+- General form fields
+- Field database information
+
+### Configuration Options
+
+| Setting | Description | Default |
+|---------|-------------|---------|
+| `test_mode` | When enabled, applications aren't actually submitted | `true` |
+| `auto_apply` | Automatically apply to new listings | `true` |
+| `auto_start` | Start monitoring automatically on launch | `true` |
+| `fast_mode` | Optimized processing with minimal logging | `true` |
+| `download_listings` | Save HTML copies of listings | `true` |
+| `auto_add_fields` | Automatically add discovered fields | `true` |
+| `check_interval_minutes` | Minutes between listing checks | `2` |
+
+### Telegram Configuration
+
+| Setting | Description | Default |
+|---------|-------------|---------|
+| `enabled` | Enable Telegram notifications | `false` |
+| `bot_token` | Bot token from @BotFather | `""` |
+| `chat_id` | Your Telegram chat ID | `""` |
+| `notify_missing_fields` | Notify about missing form fields | `true` |
+| `notify_new_applications` | Notify about new applications | `true` |
+| `notify_errors` | Notify about system errors | `true` |
 
 ## Troubleshooting
 

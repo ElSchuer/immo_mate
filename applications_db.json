@@ -1,5 +1,1479 @@
 {
-  "applied_listings": {},
+  "applied_listings": {
+    "71194514": {
+      "applied_date": "2025-08-12T01:06:41.096663",
+      "test_mode": true,
+      "application_data": {
+        "listing_id": "71194514",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "vonplz",
+            "id": "relocation_vonplz",
+            "placeholder": "Start-PLZ",
+            "value": "",
+            "required": false,
+            "label": "Start-PLZ"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "nachplz",
+            "id": "relocation_nachplz",
+            "placeholder": "Ziel-PLZ",
+            "value": "13409",
+            "required": false,
+            "label": "Ziel-PLZ"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "firstName",
+            "id": "firstName",
+            "placeholder": "",
+            "value": "Lars",
+            "required": false,
+            "label": "Vorname *"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "lastName",
+            "id": "lastName",
+            "placeholder": "",
+            "value": "Schürmann",
+            "required": false,
+            "label": "Nachname *"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "emailAddress",
+            "id": "emailAddress",
+            "placeholder": "",
+            "value": "schuermann.lars@gmail.com",
+            "required": false,
+            "label": "E-Mail *"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "phoneNumber",
+            "id": "phoneNumber",
+            "placeholder": "",
+            "value": "+49 176 62798885",
+            "required": false,
+            "label": "Telefonnummer"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "street",
+            "id": "street",
+            "placeholder": "",
+            "value": "Nordufer",
+            "required": false,
+            "label": "Straße"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "houseNumber",
+            "id": "houseNumber",
+            "placeholder": "",
+            "value": "5",
+            "required": false,
+            "label": "Hausnummer"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "postcode",
+            "id": "postcode",
+            "placeholder": "",
+            "value": "13353",
+            "required": false,
+            "label": "Postleitzahl"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "city",
+            "id": "city",
+            "placeholder": "",
+            "value": "Berlin",
+            "required": false,
+            "label": "Ort"
+          }
+        ],
+        "text_areas": [
+          {
+            "tag": "textarea",
+            "name": "g-recaptcha-response",
+            "id": "g-recaptcha-response-100000",
+            "placeholder": "",
+            "value": "",
+            "required": false,
+            "label": "g-recaptcha-response"
+          },
+          {
+            "tag": "textarea",
+            "name": "message",
+            "id": "message",
+            "placeholder": "",
+            "value": "",
+            "required": false,
+            "label": "Nachricht schreiben"
+          }
+        ],
+        "dropdowns": [
+          {
+            "tag": "select",
+            "name": "salutation",
+            "id": "",
+            "required": false,
+            "label": "Divers\nFrau\nHerr\nFirma",
+            "options": [
+              {
+                "value": "",
+                "text": "",
+                "selected": false
+              },
+              {
+                "value": "DIVERS",
+                "text": "Divers",
+                "selected": false
+              },
+              {
+                "value": "FEMALE",
+                "text": "Frau",
+                "selected": false
+              },
+              {
+                "value": "MALE",
+                "text": "Herr",
+                "selected": true
+              },
+              {
+                "value": "COMPANY",
+                "text": "Firma",
+                "selected": false
+              }
+            ]
+          }
+        ],
+        "checkboxes": [
+          {
+            "tag": "input",
+            "type": "checkbox",
+            "name": "sendUserProfile",
+            "id": "sendUserProfile",
+            "value": "true",
+            "checked": true,
+            "required": false,
+            "label": "Anbieter:in darf dein Profil sehen"
+          },
+          {
+            "tag": "input",
+            "type": "checkbox",
+            "name": "",
+            "id": "isRelocationOfferChecked",
+            "value": "",
+            "checked": false,
+            "required": false,
+            "label": "Erhalte Angebote von Umzugsfirmen"
+          }
+        ],
+        "pre_filled": {
+          "nachplz": "13409",
+          "firstName": "Lars",
+          "lastName": "Schürmann",
+          "emailAddress": "schuermann.lars@gmail.com",
+          "phoneNumber": "+49 176 62798885",
+          "street": "Nordufer",
+          "houseNumber": "5",
+          "postcode": "13353",
+          "city": "Berlin",
+          "salutation": "MALE",
+          "sendUserProfile": "true"
+        }
+      },
+      "listing_details": {
+        "title": "Renovierte 2- Zimmer- Hauswart- Dienstwohnung mit Balkon",
+        "price": "795 €",
+        "rooms": "2 Zi.",
+        "sqm": "58,28 m²",
+        "contact_name": "N/A",
+        "address": "Hansastraße 13, Gesundbrunnen, Berlin",
+        "saved_search": "Wedding"
+      }
+    },
+    "160893121": {
+      "applied_date": "2025-08-12T01:09:09.783093",
+      "test_mode": true,
+      "application_data": {
+        "listing_id": "160893121",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "vonplz",
+            "id": "relocation_vonplz",
+            "placeholder": "Start-PLZ",
+            "value": "",
+            "required": false,
+            "label": "Start-PLZ"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "nachplz",
+            "id": "relocation_nachplz",
+            "placeholder": "Ziel-PLZ",
+            "value": "10409",
+            "required": false,
+            "label": "Ziel-PLZ"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "firstName",
+            "id": "firstName",
+            "placeholder": "",
+            "value": "Lars",
+            "required": false,
+            "label": "Vorname *"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "lastName",
+            "id": "lastName",
+            "placeholder": "",
+            "value": "Schürmann",
+            "required": false,
+            "label": "Nachname *"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "emailAddress",
+            "id": "emailAddress",
+            "placeholder": "",
+            "value": "schuermann.lars@gmail.com",
+            "required": false,
+            "label": "E-Mail *"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "phoneNumber",
+            "id": "phoneNumber",
+            "placeholder": "",
+            "value": "+49 176 62798885",
+            "required": false,
+            "label": "Telefonnummer"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "street",
+            "id": "street",
+            "placeholder": "",
+            "value": "Nordufer",
+            "required": false,
+            "label": "Straße *"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "houseNumber",
+            "id": "houseNumber",
+            "placeholder": "",
+            "value": "5",
+            "required": false,
+            "label": "Hausnummer *"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "postcode",
+            "id": "postcode",
+            "placeholder": "",
+            "value": "13353",
+            "required": false,
+            "label": "Postleitzahl *"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "city",
+            "id": "city",
+            "placeholder": "",
+            "value": "Berlin",
+            "required": false,
+            "label": "Ort *"
+          }
+        ],
+        "text_areas": [
+          {
+            "tag": "textarea",
+            "name": "g-recaptcha-response",
+            "id": "g-recaptcha-response-100000",
+            "placeholder": "",
+            "value": "",
+            "required": false,
+            "label": "g-recaptcha-response"
+          },
+          {
+            "tag": "textarea",
+            "name": "message",
+            "id": "message",
+            "placeholder": "",
+            "value": "",
+            "required": false,
+            "label": "Nachricht schreiben"
+          }
+        ],
+        "dropdowns": [
+          {
+            "tag": "select",
+            "name": "salutation",
+            "id": "",
+            "required": false,
+            "label": "Divers\nFrau\nHerr\nFirma",
+            "options": [
+              {
+                "value": "",
+                "text": "",
+                "selected": false
+              },
+              {
+                "value": "DIVERS",
+                "text": "Divers",
+                "selected": false
+              },
+              {
+                "value": "FEMALE",
+                "text": "Frau",
+                "selected": false
+              },
+              {
+                "value": "MALE",
+                "text": "Herr",
+                "selected": true
+              },
+              {
+                "value": "COMPANY",
+                "text": "Firma",
+                "selected": false
+              }
+            ]
+          }
+        ],
+        "checkboxes": [
+          {
+            "tag": "input",
+            "type": "checkbox",
+            "name": "sendUserProfile",
+            "id": "sendUserProfile",
+            "value": "true",
+            "checked": true,
+            "required": false,
+            "label": "Anbieter:in darf dein Profil sehen"
+          },
+          {
+            "tag": "input",
+            "type": "checkbox",
+            "name": "",
+            "id": "isRelocationOfferChecked",
+            "value": "",
+            "checked": false,
+            "required": false,
+            "label": "Erhalte Angebote von Umzugsfirmen"
+          }
+        ],
+        "pre_filled": {
+          "nachplz": "10409",
+          "firstName": "Lars",
+          "lastName": "Schürmann",
+          "emailAddress": "schuermann.lars@gmail.com",
+          "phoneNumber": "+49 176 62798885",
+          "street": "Nordufer",
+          "houseNumber": "5",
+          "postcode": "13353",
+          "city": "Berlin",
+          "salutation": "MALE",
+          "sendUserProfile": "true"
+        }
+      },
+      "listing_details": {
+        "title": "Sunny & specious 2 room apartment with a balcony for rent",
+        "price": "1.028 €",
+        "rooms": "2 Zi.",
+        "sqm": "50 m²",
+        "contact_name": "N/A",
+        "address": "Storkowerstr. 70, Prenzlauer Berg, Berlin",
+        "saved_search": "PBerg"
+      }
+    },
+    "160958103": {
+      "applied_date": "2025-08-12T01:09:27.916429",
+      "test_mode": true,
+      "application_data": {
+        "listing_id": "160958103",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "vonplz",
+            "id": "relocation_vonplz",
+            "placeholder": "Start-PLZ",
+            "value": "",
+            "required": false,
+            "label": "Start-PLZ"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "nachplz",
+            "id": "relocation_nachplz",
+            "placeholder": "Ziel-PLZ",
+            "value": "13189",
+            "required": false,
+            "label": "Ziel-PLZ"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "",
+            "id": "electricity-calc-zipcode",
+            "placeholder": "",
+            "value": "13189",
+            "required": false,
+            "label": "Unknown"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "firstName",
+            "id": "firstName",
+            "placeholder": "",
+            "value": "Lars",
+            "required": false,
+            "label": "Vorname *"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "lastName",
+            "id": "lastName",
+            "placeholder": "",
+            "value": "Schürmann",
+            "required": false,
+            "label": "Nachname *"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "emailAddress",
+            "id": "emailAddress",
+            "placeholder": "",
+            "value": "schuermann.lars@gmail.com",
+            "required": false,
+            "label": "E-Mail *"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "phoneNumber",
+            "id": "phoneNumber",
+            "placeholder": "",
+            "value": "+49 176 62798885",
+            "required": false,
+            "label": "Telefonnummer"
+          }
+        ],
+        "text_areas": [
+          {
+            "tag": "textarea",
+            "name": "g-recaptcha-response",
+            "id": "g-recaptcha-response-100000",
+            "placeholder": "",
+            "value": "",
+            "required": false,
+            "label": "g-recaptcha-response"
+          },
+          {
+            "tag": "textarea",
+            "name": "message",
+            "id": "message",
+            "placeholder": "",
+            "value": "",
+            "required": false,
+            "label": "Nachricht schreiben"
+          }
+        ],
+        "dropdowns": [
+          {
+            "tag": "select",
+            "name": "salutation",
+            "id": "",
+            "required": false,
+            "label": "Divers\nFrau\nHerr\nFirma",
+            "options": [
+              {
+                "value": "",
+                "text": "",
+                "selected": false
+              },
+              {
+                "value": "DIVERS",
+                "text": "Divers",
+                "selected": false
+              },
+              {
+                "value": "FEMALE",
+                "text": "Frau",
+                "selected": false
+              },
+              {
+                "value": "MALE",
+                "text": "Herr",
+                "selected": true
+              },
+              {
+                "value": "COMPANY",
+                "text": "Firma",
+                "selected": false
+              }
+            ]
+          }
+        ],
+        "checkboxes": [
+          {
+            "tag": "input",
+            "type": "checkbox",
+            "name": "sendUserProfile",
+            "id": "sendUserProfile",
+            "value": "true",
+            "checked": true,
+            "required": false,
+            "label": "Anbieter:in darf dein Profil sehen"
+          },
+          {
+            "tag": "input",
+            "type": "checkbox",
+            "name": "",
+            "id": "isRelocationOfferChecked",
+            "value": "",
+            "checked": false,
+            "required": false,
+            "label": "Erhalte Angebote von Umzugsfirmen"
+          }
+        ],
+        "pre_filled": {
+          "nachplz": "13189",
+          "electricity-calc-zipcode": "13189",
+          "firstName": "Lars",
+          "lastName": "Schürmann",
+          "emailAddress": "schuermann.lars@gmail.com",
+          "phoneNumber": "+49 176 62798885",
+          "salutation": "MALE",
+          "sendUserProfile": "true"
+        }
+      },
+      "listing_details": {
+        "title": "Gepflegte Wohnanlage mit AUFZUG & BALKON ! WOHNBERECHTIGUNGSSCHEIN /WBS erforderlich !",
+        "price": "808,68 €",
+        "rooms": "2 Zi.",
+        "sqm": "62,68 m²",
+        "contact_name": "N/A",
+        "address": "Pankow (Ortsteil), Berlin",
+        "saved_search": "PBerg"
+      }
+    },
+    "161152400": {
+      "applied_date": "2025-08-25T10:52:34.265095",
+      "test_mode": true,
+      "application_data": {
+        "listing_id": "161152400",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "vonplz",
+            "id": "relocation_vonplz",
+            "placeholder": "Start-PLZ",
+            "value": "",
+            "required": false,
+            "label": "Start-PLZ"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "nachplz",
+            "id": "relocation_nachplz",
+            "placeholder": "Ziel-PLZ",
+            "value": "13351",
+            "required": false,
+            "label": "Ziel-PLZ"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "firstName",
+            "id": "firstName",
+            "placeholder": "",
+            "value": "Lars",
+            "required": false,
+            "label": "Vorname *"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "lastName",
+            "id": "lastName",
+            "placeholder": "",
+            "value": "Schürmann",
+            "required": false,
+            "label": "Nachname *"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "emailAddress",
+            "id": "emailAddress",
+            "placeholder": "",
+            "value": "schuermann.lars@gmail.com",
+            "required": false,
+            "label": "E-Mail *"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "phoneNumber",
+            "id": "phoneNumber",
+            "placeholder": "",
+            "value": "+49 176 62798885",
+            "required": false,
+            "label": "Telefonnummer"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "street",
+            "id": "street",
+            "placeholder": "",
+            "value": "Nordufer",
+            "required": false,
+            "label": "Straße *"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "houseNumber",
+            "id": "houseNumber",
+            "placeholder": "",
+            "value": "5",
+            "required": false,
+            "label": "Hausnummer *"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "postcode",
+            "id": "postcode",
+            "placeholder": "",
+            "value": "13353",
+            "required": false,
+            "label": "Postleitzahl *"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "city",
+            "id": "city",
+            "placeholder": "",
+            "value": "Berlin",
+            "required": false,
+            "label": "Ort *"
+          }
+        ],
+        "text_areas": [
+          {
+            "tag": "textarea",
+            "name": "g-recaptcha-response",
+            "id": "g-recaptcha-response-100000",
+            "placeholder": "",
+            "value": "",
+            "required": false,
+            "label": "g-recaptcha-response"
+          },
+          {
+            "tag": "textarea",
+            "name": "message",
+            "id": "message",
+            "placeholder": "",
+            "value": "",
+            "required": false,
+            "label": "Nachricht schreiben"
+          }
+        ],
+        "dropdowns": [
+          {
+            "tag": "select",
+            "name": "salutation",
+            "id": "",
+            "required": false,
+            "label": "Divers\nFrau\nHerr\nFirma",
+            "options": [
+              {
+                "value": "",
+                "text": "",
+                "selected": false
+              },
+              {
+                "value": "DIVERS",
+                "text": "Divers",
+                "selected": false
+              },
+              {
+                "value": "FEMALE",
+                "text": "Frau",
+                "selected": false
+              },
+              {
+                "value": "MALE",
+                "text": "Herr",
+                "selected": true
+              },
+              {
+                "value": "COMPANY",
+                "text": "Firma",
+                "selected": false
+              }
+            ]
+          }
+        ],
+        "checkboxes": [
+          {
+            "tag": "input",
+            "type": "checkbox",
+            "name": "sendUserProfile",
+            "id": "sendUserProfile",
+            "value": "true",
+            "checked": true,
+            "required": false,
+            "label": "Anbieter:in darf dein Profil sehen"
+          },
+          {
+            "tag": "input",
+            "type": "checkbox",
+            "name": "",
+            "id": "isRelocationOfferChecked",
+            "value": "",
+            "checked": false,
+            "required": false,
+            "label": "Erhalte Angebote von Umzugsfirmen"
+          }
+        ],
+        "pre_filled": {
+          "nachplz": "13351",
+          "firstName": "Lars",
+          "lastName": "Schürmann",
+          "emailAddress": "schuermann.lars@gmail.com",
+          "phoneNumber": "+49 176 62798885",
+          "street": "Nordufer",
+          "houseNumber": "5",
+          "postcode": "13353",
+          "city": "Berlin",
+          "salutation": "MALE",
+          "sendUserProfile": "true"
+        }
+      },
+      "listing_details": {
+        "title": "Nachmieter gesucht für geschmackvolle vollmöblierte 2-Zimmer Wohnung",
+        "price": "1.019 €",
+        "rooms": "2 Zi.",
+        "sqm": "42 m²",
+        "contact_name": "N/A",
+        "address": "Guineastraße 35, Wedding, Berlin",
+        "saved_search": "Wedding"
+      }
+    },
+    "160981051": {
+      "applied_date": "2025-08-25T10:52:54.127155",
+      "test_mode": true,
+      "application_data": {
+        "listing_id": "160981051",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "vonplz",
+            "id": "relocation_vonplz",
+            "placeholder": "Start-PLZ",
+            "value": "",
+            "required": false,
+            "label": "Start-PLZ"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "nachplz",
+            "id": "relocation_nachplz",
+            "placeholder": "Ziel-PLZ",
+            "value": "13359",
+            "required": false,
+            "label": "Ziel-PLZ"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "",
+            "id": "electricity-calc-zipcode",
+            "placeholder": "",
+            "value": "13359",
+            "required": false,
+            "label": "Unknown"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "firstName",
+            "id": "firstName",
+            "placeholder": "",
+            "value": "Lars",
+            "required": false,
+            "label": "Vorname *"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "lastName",
+            "id": "lastName",
+            "placeholder": "",
+            "value": "Schürmann",
+            "required": false,
+            "label": "Nachname *"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "emailAddress",
+            "id": "emailAddress",
+            "placeholder": "",
+            "value": "schuermann.lars@gmail.com",
+            "required": false,
+            "label": "E-Mail *"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "phoneNumber",
+            "id": "phoneNumber",
+            "placeholder": "",
+            "value": "+49 176 62798885",
+            "required": false,
+            "label": "Telefonnummer"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "street",
+            "id": "street",
+            "placeholder": "",
+            "value": "Nordufer",
+            "required": false,
+            "label": "Straße *"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "houseNumber",
+            "id": "houseNumber",
+            "placeholder": "",
+            "value": "5",
+            "required": false,
+            "label": "Hausnummer *"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "postcode",
+            "id": "postcode",
+            "placeholder": "",
+            "value": "13353",
+            "required": false,
+            "label": "Postleitzahl *"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "city",
+            "id": "city",
+            "placeholder": "",
+            "value": "Berlin",
+            "required": false,
+            "label": "Ort *"
+          }
+        ],
+        "text_areas": [
+          {
+            "tag": "textarea",
+            "name": "g-recaptcha-response",
+            "id": "g-recaptcha-response-100000",
+            "placeholder": "",
+            "value": "",
+            "required": false,
+            "label": "g-recaptcha-response"
+          },
+          {
+            "tag": "textarea",
+            "name": "message",
+            "id": "message",
+            "placeholder": "",
+            "value": "",
+            "required": false,
+            "label": "Nachricht schreiben"
+          }
+        ],
+        "dropdowns": [
+          {
+            "tag": "select",
+            "name": "salutation",
+            "id": "",
+            "required": false,
+            "label": "Divers\nFrau\nHerr\nFirma",
+            "options": [
+              {
+                "value": "",
+                "text": "",
+                "selected": false
+              },
+              {
+                "value": "DIVERS",
+                "text": "Divers",
+                "selected": false
+              },
+              {
+                "value": "FEMALE",
+                "text": "Frau",
+                "selected": false
+              },
+              {
+                "value": "MALE",
+                "text": "Herr",
+                "selected": true
+              },
+              {
+                "value": "COMPANY",
+                "text": "Firma",
+                "selected": false
+              }
+            ]
+          }
+        ],
+        "checkboxes": [
+          {
+            "tag": "input",
+            "type": "checkbox",
+            "name": "sendUserProfile",
+            "id": "sendUserProfile",
+            "value": "true",
+            "checked": true,
+            "required": false,
+            "label": "Anbieter:in darf dein Profil sehen"
+          },
+          {
+            "tag": "input",
+            "type": "checkbox",
+            "name": "",
+            "id": "isRelocationOfferChecked",
+            "value": "",
+            "checked": false,
+            "required": false,
+            "label": "Erhalte Angebote von Umzugsfirmen"
+          }
+        ],
+        "pre_filled": {
+          "nachplz": "13359",
+          "electricity-calc-zipcode": "13359",
+          "firstName": "Lars",
+          "lastName": "Schürmann",
+          "emailAddress": "schuermann.lars@gmail.com",
+          "phoneNumber": "+49 176 62798885",
+          "street": "Nordufer",
+          "houseNumber": "5",
+          "postcode": "13353",
+          "city": "Berlin",
+          "salutation": "MALE",
+          "sendUserProfile": "true"
+        }
+      },
+      "listing_details": {
+        "title": "Untermiete | Sublet 1.9. - 15.11.2025 , 2-Raum-Wohnung in Berlin Wedding",
+        "price": "1.000 €",
+        "rooms": "2 Zi.",
+        "sqm": "55 m²",
+        "contact_name": "N/A",
+        "address": "Gesundbrunnen, Berlin",
+        "saved_search": "Wedding"
+      }
+    },
+    "62443284": {
+      "applied_date": "2025-08-25T10:53:13.796955",
+      "test_mode": true,
+      "application_data": {
+        "listing_id": "62443284",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "vonplz",
+            "id": "relocation_vonplz",
+            "placeholder": "Start-PLZ",
+            "value": "",
+            "required": false,
+            "label": "Start-PLZ"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "nachplz",
+            "id": "relocation_nachplz",
+            "placeholder": "Ziel-PLZ",
+            "value": "10119",
+            "required": false,
+            "label": "Ziel-PLZ"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "",
+            "id": "electricity-calc-zipcode",
+            "placeholder": "",
+            "value": "10119",
+            "required": false,
+            "label": "Unknown"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "firstName",
+            "id": "firstName",
+            "placeholder": "",
+            "value": "Lars",
+            "required": false,
+            "label": "Vorname *"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "lastName",
+            "id": "lastName",
+            "placeholder": "",
+            "value": "Schürmann",
+            "required": false,
+            "label": "Nachname *"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "emailAddress",
+            "id": "emailAddress",
+            "placeholder": "",
+            "value": "schuermann.lars@gmail.com",
+            "required": false,
+            "label": "E-Mail *"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "phoneNumber",
+            "id": "phoneNumber",
+            "placeholder": "",
+            "value": "+49 176 62798885",
+            "required": false,
+            "label": "Telefonnummer"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "street",
+            "id": "street",
+            "placeholder": "",
+            "value": "Nordufer",
+            "required": false,
+            "label": "Straße *"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "houseNumber",
+            "id": "houseNumber",
+            "placeholder": "",
+            "value": "5",
+            "required": false,
+            "label": "Hausnummer *"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "postcode",
+            "id": "postcode",
+            "placeholder": "",
+            "value": "13353",
+            "required": false,
+            "label": "Postleitzahl *"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "city",
+            "id": "city",
+            "placeholder": "",
+            "value": "Berlin",
+            "required": false,
+            "label": "Ort *"
+          }
+        ],
+        "text_areas": [
+          {
+            "tag": "textarea",
+            "name": "g-recaptcha-response",
+            "id": "g-recaptcha-response-100000",
+            "placeholder": "",
+            "value": "",
+            "required": false,
+            "label": "g-recaptcha-response"
+          },
+          {
+            "tag": "textarea",
+            "name": "message",
+            "id": "message",
+            "placeholder": "",
+            "value": "",
+            "required": false,
+            "label": "Nachricht schreiben"
+          }
+        ],
+        "dropdowns": [
+          {
+            "tag": "select",
+            "name": "salutation",
+            "id": "",
+            "required": false,
+            "label": "Divers\nFrau\nHerr\nFirma",
+            "options": [
+              {
+                "value": "",
+                "text": "",
+                "selected": false
+              },
+              {
+                "value": "DIVERS",
+                "text": "Divers",
+                "selected": false
+              },
+              {
+                "value": "FEMALE",
+                "text": "Frau",
+                "selected": false
+              },
+              {
+                "value": "MALE",
+                "text": "Herr",
+                "selected": true
+              },
+              {
+                "value": "COMPANY",
+                "text": "Firma",
+                "selected": false
+              }
+            ]
+          }
+        ],
+        "checkboxes": [
+          {
+            "tag": "input",
+            "type": "checkbox",
+            "name": "sendUserProfile",
+            "id": "sendUserProfile",
+            "value": "true",
+            "checked": true,
+            "required": false,
+            "label": "Anbieter:in darf dein Profil sehen"
+          },
+          {
+            "tag": "input",
+            "type": "checkbox",
+            "name": "",
+            "id": "isRelocationOfferChecked",
+            "value": "",
+            "checked": false,
+            "required": false,
+            "label": "Erhalte Angebote von Umzugsfirmen"
+          }
+        ],
+        "pre_filled": {
+          "nachplz": "10119",
+          "electricity-calc-zipcode": "10119",
+          "firstName": "Lars",
+          "lastName": "Schürmann",
+          "emailAddress": "schuermann.lars@gmail.com",
+          "phoneNumber": "+49 176 62798885",
+          "street": "Nordufer",
+          "houseNumber": "5",
+          "postcode": "13353",
+          "city": "Berlin",
+          "salutation": "MALE",
+          "sendUserProfile": "true"
+        }
+      },
+      "listing_details": {
+        "title": "Ruhige und charmante 2-Zimmer Altbauwohnung beliebten Friedrichshain",
+        "price": "954 €",
+        "rooms": "2 Zi.",
+        "sqm": "47,72 m²",
+        "contact_name": "N/A",
+        "address": "Mitte (Ortsteil), Berlin",
+        "saved_search": "Wedding"
+      }
+    },
+    "161186549": {
+      "applied_date": "2025-08-25T11:30:31.730530",
+      "test_mode": true,
+      "application_data": {
+        "listing_id": "161186549",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "vonplz",
+            "id": "relocation_vonplz",
+            "placeholder": "Start-PLZ",
+            "value": "",
+            "required": false,
+            "label": "Start-PLZ"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "nachplz",
+            "id": "relocation_nachplz",
+            "placeholder": "Ziel-PLZ",
+            "value": "13086",
+            "required": false,
+            "label": "Ziel-PLZ"
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "firstName",
+            "id": "firstName",
+            "placeholder": "",
+            "value": "Lars",
+            "required": false,
+            "label": ""
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "lastName",
+            "id": "lastName",
+            "placeholder": "",
+            "value": "Schürmann",
+            "required": false,
+            "label": ""
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "emailAddress",
+            "id": "emailAddress",
+            "placeholder": "",
+            "value": "schuermann.lars@gmail.com",
+            "required": false,
+            "label": ""
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "phoneNumber",
+            "id": "phoneNumber",
+            "placeholder": "",
+            "value": "+49 176 62798885",
+            "required": false,
+            "label": ""
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "street",
+            "id": "street",
+            "placeholder": "",
+            "value": "Nordufer",
+            "required": false,
+            "label": ""
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "houseNumber",
+            "id": "houseNumber",
+            "placeholder": "",
+            "value": "5",
+            "required": false,
+            "label": ""
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "postcode",
+            "id": "postcode",
+            "placeholder": "",
+            "value": "13353",
+            "required": false,
+            "label": ""
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "city",
+            "id": "city",
+            "placeholder": "",
+            "value": "Berlin",
+            "required": false,
+            "label": ""
+          }
+        ],
+        "text_areas": [
+          {
+            "tag": "textarea",
+            "name": "g-recaptcha-response",
+            "id": "g-recaptcha-response-100000",
+            "placeholder": "",
+            "value": "",
+            "required": false,
+            "label": "g-recaptcha-response"
+          },
+          {
+            "tag": "textarea",
+            "name": "message",
+            "id": "message",
+            "placeholder": "",
+            "value": "",
+            "required": false,
+            "label": ""
+          }
+        ],
+        "dropdowns": [
+          {
+            "tag": "select",
+            "name": "salutation",
+            "id": "",
+            "required": false,
+            "label": "Divers\nFrau\nHerr\nFirma",
+            "options": [
+              {
+                "value": "",
+                "text": "",
+                "selected": false
+              },
+              {
+                "value": "DIVERS",
+                "text": "Divers",
+                "selected": false
+              },
+              {
+                "value": "FEMALE",
+                "text": "Frau",
+                "selected": false
+              },
+              {
+                "value": "MALE",
+                "text": "Herr",
+                "selected": true
+              },
+              {
+                "value": "COMPANY",
+                "text": "Firma",
+                "selected": false
+              }
+            ]
+          }
+        ],
+        "checkboxes": [
+          {
+            "tag": "input",
+            "type": "checkbox",
+            "name": "sendUserProfile",
+            "id": "sendUserProfile",
+            "value": "true",
+            "checked": true,
+            "required": false,
+            "label": ""
+          },
+          {
+            "tag": "input",
+            "type": "checkbox",
+            "name": "",
+            "id": "isRelocationOfferChecked",
+            "value": "",
+            "checked": false,
+            "required": false,
+            "label": ""
+          }
+        ],
+        "pre_filled": {
+          "nachplz": "13086",
+          "firstName": "Lars",
+          "lastName": "Schürmann",
+          "emailAddress": "schuermann.lars@gmail.com",
+          "phoneNumber": "+49 176 62798885",
+          "street": "Nordufer",
+          "houseNumber": "5",
+          "postcode": "13353",
+          "city": "Berlin",
+          "salutation": "MALE",
+          "sendUserProfile": "true"
+        }
+      },
+      "listing_details": {
+        "title": "Möblierte 2-Zimmer-Wohnung mit Terrasse in Weißensee, Berlin",
+        "price": "1.066 €",
+        "rooms": "2 Zi.",
+        "sqm": "52 m²",
+        "contact_name": "N/A",
+        "address": "Heinersdorfer Straße 33a, Weißensee, Berlin",
+        "saved_search": "PBerg"
+      }
+    },
+    "161055074": {
+      "applied_date": "2025-08-25T11:45:36.959638",
+      "test_mode": true,
+      "application_data": {
+        "listing_id": "161055074",
+        "fields": [],
+        "text_areas": [],
+        "dropdowns": [],
+        "checkboxes": [],
+        "pre_filled": {}
+      },
+      "listing_details": {
+        "title": "Handwerkerprojekt mitten in Prenzlauer Berg! 1,5-Zimmer-Wohnung mit Renovierungskostenzuschuss!",
+        "price": "1.075 €",
+        "rooms": "2 Zi.",
+        "sqm": "48,51 m²",
+        "contact_name": "N/A",
+        "address": "Lychener Straße 49, Prenzlauer Berg, Berlin",
+        "saved_search": "PBerg"
+      }
+    }
+  },
   "general_form_fields": {
     "common_fields": {
       "applicationPackageCompleted": {
@@ -43,13 +1517,38 @@
         "type": "select",
         "value": "PUBLIC_EMPLOYEE"
       },
+      "employmentStatus": {
+        "added_date": "2025-08-10 17:18:15",
+        "auto_added": true,
+        "label": "Befristet\nUnbefristet",
+        "options": [
+          "",
+          "FIXED_TERM",
+          "INDEFINITE_PERIOD"
+        ],
+        "type": "select",
+        "value": ""
+      },
       "firstName": {
         "name": "firstName",
         "required": true,
         "type": "input",
         "value": "Lars"
       },
+      "forCommercialPurposes": {
+        "added_date": "2025-08-10 17:18:15",
+        "auto_added": true,
+        "label": "Ja\nNein",
+        "options": [
+          "",
+          "TRUE",
+          "FALSE"
+        ],
+        "type": "select",
+        "value": ""
+      },
       "hasPets": {
+        "last_updated": "2025-08-10T21:07:24.089749",
         "name": "hasPets",
         "options": [
           "TRUE",
@@ -57,9 +1556,8 @@
         ],
         "required": false,
         "type": "select",
-        "value": "FALSE",
-        "last_updated": "2025-08-10T21:07:24.089749",
-        "user_provided": true
+        "user_provided": true,
+        "value": "Ja"
       },
       "houseNumber": {
         "name": "houseNumber",
@@ -82,6 +1580,18 @@
         "required": false,
         "type": "select",
         "value": "OVER_3000_UPTO_4000"
+      },
+      "insolvencyProcess": {
+        "added_date": "2025-08-10 17:18:15",
+        "auto_added": true,
+        "label": "Ja\nNein",
+        "options": [
+          "",
+          "TRUE",
+          "FALSE"
+        ],
+        "type": "select",
+        "value": ""
       },
       "lastName": {
         "name": "lastName",
@@ -115,6 +1625,7 @@
         "value": ""
       },
       "numberOfPersons": {
+        "last_updated": "2025-08-10T21:07:24.071139",
         "name": "numberOfPersons",
         "options": [
           "ONE_PERSON",
@@ -124,9 +1635,8 @@
         ],
         "required": false,
         "type": "select",
-        "value": "2",
-        "last_updated": "2025-08-10T21:07:24.071139",
-        "user_provided": true
+        "user_provided": true,
+        "value": "2"
       },
       "phoneNumber": {
         "name": "phoneNumber",
@@ -139,6 +1649,18 @@
         "required": true,
         "type": "input",
         "value": "13353"
+      },
+      "rentArrears": {
+        "added_date": "2025-08-10 17:18:15",
+        "auto_added": true,
+        "label": "Ja\nNein",
+        "options": [
+          "",
+          "TRUE",
+          "FALSE"
+        ],
+        "type": "select",
+        "value": "Yes"
       },
       "salutation": {
         "name": "salutation",
@@ -166,6 +1688,18 @@
         "type": "checkbox",
         "value": "true"
       },
+      "smoker": {
+        "added_date": "2025-08-10 17:18:15",
+        "auto_added": true,
+        "label": "Ja\nNein",
+        "options": [
+          "",
+          "TRUE",
+          "FALSE"
+        ],
+        "type": "select",
+        "value": "No"
+      },
       "street": {
         "name": "street",
         "required": true,
@@ -179,69 +1713,10 @@
         "placeholder": "Start-PLZ",
         "type": "input",
         "value": ""
-      },
-      "employmentStatus": {
-        "value": "",
-        "label": "Befristet\nUnbefristet",
-        "type": "select",
-        "auto_added": true,
-        "added_date": "2025-08-10 17:18:15",
-        "options": [
-          "",
-          "FIXED_TERM",
-          "INDEFINITE_PERIOD"
-        ]
-      },
-      "forCommercialPurposes": {
-        "value": "",
-        "label": "Ja\nNein",
-        "type": "select",
-        "auto_added": true,
-        "added_date": "2025-08-10 17:18:15",
-        "options": [
-          "",
-          "TRUE",
-          "FALSE"
-        ]
-      },
-      "rentArrears": {
-        "value": "Yes",
-        "label": "Ja\nNein",
-        "type": "select",
-        "auto_added": true,
-        "added_date": "2025-08-10 17:18:15",
-        "options": [
-          "",
-          "TRUE",
-          "FALSE"
-        ]
-      },
-      "insolvencyProcess": {
-        "value": "",
-        "label": "Ja\nNein",
-        "type": "select",
-        "auto_added": true,
-        "added_date": "2025-08-10 17:18:15",
-        "options": [
-          "",
-          "TRUE",
-          "FALSE"
-        ]
-      },
-      "smoker": {
-        "value": "No",
-        "label": "Ja\nNein",
-        "type": "select",
-        "auto_added": true,
-        "added_date": "2025-08-10 17:18:15",
-        "options": [
-          "",
-          "TRUE",
-          "FALSE"
-        ]
       }
     }
   },
+  "saved_listings": {},
   "settings": {
     "auto_add_fields": true,
     "auto_apply": true,
@@ -259,5 +1734,5 @@
     },
     "test_mode": true
   },
-  "saved_listings": {}
+  "last_updated": "2025-08-12T01:11:14.660458"
 }
